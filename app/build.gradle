@@ -3,6 +3,15 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
+def configuredVersionCode = providers.gradleProperty('appVersionCode').orNull
+def configuredVersionName = providers.gradleProperty('appVersionName').orNull
+
+def releaseKeyPath = System.getenv('V2GURD_KEYSTORE_PATH')
+def releaseStorePassword = System.getenv('V2GURD_KEYSTORE_PASSWORD')
+def releaseKeyAlias = System.getenv('V2GURD_KEY_ALIAS')
+def releaseKeyPassword = System.getenv('V2GURD_KEY_PASSWORD')
+def hasReleaseSigning = [releaseKeyPath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword].every { it != null && !it.isEmpty() }
+
 android {
     namespace 'com.v2gurd.app'
     compileSdk 35
@@ -11,24 +20,27 @@ android {
         applicationId 'com.v2gurd.app'
         minSdk 24
         targetSdk 35
-        versionCode (project.findProperty('appVersionCode') ?: '3').toInteger()
-        versionName (project.findProperty('appVersionName') ?: '1.2.0').toString()
+        versionCode configuredVersionCode == null ? 3 : configuredVersionCode.toInteger()
+        versionName configuredVersionName == null ? '1.2.0' : configuredVersionName
     }
 
     signingConfigs {
         release {
-            def keyPath = System.getenv('V2GURD_KEYSTORE_PATH')
-            if (keyPath != null) storeFile file(keyPath)
-            storePassword System.getenv('V2GURD_KEYSTORE_PASSWORD')
-            keyAlias System.getenv('V2GURD_KEY_ALIAS')
-            keyPassword System.getenv('V2GURD_KEY_PASSWORD')
+            if (hasReleaseSigning) {
+                storeFile file(releaseKeyPath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
         }
     }
 
     buildTypes {
         debug { }
         release {
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
         }
     }
