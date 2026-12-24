@@ -3,15 +3,6 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 
-def configuredVersionCode = providers.gradleProperty('appVersionCode').orNull
-def configuredVersionName = providers.gradleProperty('appVersionName').orNull
-
-def releaseKeyPath = System.getenv('V2GURD_KEYSTORE_PATH')
-def releaseStorePassword = System.getenv('V2GURD_KEYSTORE_PASSWORD')
-def releaseKeyAlias = System.getenv('V2GURD_KEY_ALIAS')
-def releaseKeyPassword = System.getenv('V2GURD_KEY_PASSWORD')
-def hasReleaseSigning = [releaseKeyPath, releaseStorePassword, releaseKeyAlias, releaseKeyPassword].every { it != null && !it.isEmpty() }
-
 android {
     namespace 'com.v2gurd.app'
     compileSdk 35
@@ -20,27 +11,14 @@ android {
         applicationId 'com.v2gurd.app'
         minSdk 24
         targetSdk 35
-        versionCode configuredVersionCode == null ? 3 : configuredVersionCode.toInteger()
-        versionName configuredVersionName == null ? '1.2.0' : configuredVersionName
-    }
-
-    signingConfigs {
-        release {
-            if (hasReleaseSigning) {
-                storeFile file(releaseKeyPath)
-                storePassword releaseStorePassword
-                keyAlias releaseKeyAlias
-                keyPassword releaseKeyPassword
-            }
-        }
+        versionCode 3
+        versionName '1.2.0'
     }
 
     buildTypes {
-        debug { }
+        debug {
+        }
         release {
-            if (hasReleaseSigning) {
-                signingConfig signingConfigs.release
-            }
             minifyEnabled false
         }
     }
@@ -49,7 +27,10 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = '17' }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
 }
 
 dependencies {
