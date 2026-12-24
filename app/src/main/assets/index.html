@@ -30,7 +30,6 @@ header{display:flex;align-items:center;justify-content:space-between;margin:5px 
 .nav{position:fixed;z-index:5;bottom:12px;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 28px));height:66px;background:#fffffff2;backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:20px;display:flex;align-items:center;justify-content:space-around;box-shadow:0 10px 35px #25463818}
 .nav button{border:0;background:none;color:#82928a;font:10px Tahoma;display:grid;gap:5px;justify-items:center}.nav button strong{font-size:18px;font-weight:normal}.nav button.active{color:var(--accent);font-weight:bold}
 .toast{position:fixed;z-index:20;bottom:91px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#173d32;color:#fff;border-radius:12px;padding:12px 16px;font-size:11px;transition:.2s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
-.product{display:flex;gap:13px;align-items:center}.productLogo{width:52px;height:52px;border-radius:16px;background:#e6f4ee;color:var(--accent);display:grid;place-items:center;font-weight:bold}.productInfo{flex:1}.productInfo b{font-size:12px}.productInfo small{display:block;color:var(--muted);font-size:10px;margin-top:6px}.price{font-size:14px;font-weight:bold;white-space:nowrap}
 .line{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:11px}.line:last-child{border:0}.muted{color:var(--muted);font-size:10px}
 .tabs{display:flex;gap:8px}.tabs button{flex:1}.hidden{display:none!important}
 </style>
@@ -58,38 +57,24 @@ header{display:flex;align-items:center;justify-content:space-between;margin:5px 
 </div>
 </section>
 
-<section id="store" class="page">
-<div class="hello"><div class="eyebrow">V2GURD STORE</div><h1>سرویس موردنیازت را انتخاب کن.</h1><p>خرید و پیگیری سفارش در حساب کاربری.</p></div>
-<div class="card"><div class="product"><div class="productLogo">V2</div><div class="productInfo"><b>V2Box — بسته ۳۰۰ گیگ</b><small>اعتبار سه‌ماهه</small></div><div class="price">۷۰۰٬۰۰۰ تومان</div></div><button class="btn" onclick="addProduct()">افزودن به سبد خرید</button></div>
-<div class="card" id="cartBox"><div class="empty">سبد خرید خالی است.</div></div><button id="checkoutBtn" class="btn" onclick="checkout()" disabled>ثبت سفارش</button>
-<div class="note">ثبت سفارش نیازمند ورود به حساب کاربری است.</div>
-</section>
-
 <section id="account" class="page">
-<div class="hello"><div class="eyebrow">YOUR ACCOUNT</div><h1>حساب کاربری</h1><p>ورود و مشاهده سفارش‌ها.</p></div>
+<div class="hello"><div class="eyebrow">YOUR ACCOUNT</div><h1>حساب کاربری</h1><p>ورود و مدیریت حساب کاربری.</p></div>
 <div class="card" id="authBox"><div class="tabs"><button class="btn secondary" onclick="setMode('login')">ورود</button><button class="btn secondary" onclick="setMode('signup')">ثبت‌نام</button></div><input id="email" class="field" type="email" placeholder="ایمیل"><input id="password" class="field" type="password" placeholder="رمز عبور"><button class="btn" id="authBtn" onclick="authenticate()">ورود</button></div>
 <div class="card hidden" id="userBox"><div id="userEmail" style="direction:ltr;text-align:left;font-size:12px"></div><button class="btn secondary" onclick="signOut()">خروج از حساب</button></div>
 <div class="section"><h2>سفارش‌های من</h2></div><div class="card" id="ordersBox"><div class="empty">برای مشاهده سفارش‌ها وارد حساب شو.</div></div>
 </section>
 
-<section id="invoice" class="page">
-<div class="hello"><div class="eyebrow">ORDER CONFIRMED</div><h1>سفارش ثبت شد.</h1><p>برای ارسال رسید، شماره سفارش را در پیام تلگرام ارسال کن.</p></div>
-<div class="card" id="invoiceBox"></div>
-<button class="btn" onclick="sendReceipt()">ارسال اطلاعات سفارش در تلگرام</button>
-<button class="btn secondary" onclick="go('account')">مشاهده سفارش‌ها</button>
-</section>
 </div>
-<nav class="nav"><button id="navConnect" class="active" onclick="go('connect')"><strong>◎</strong>اتصال</button><button id="navStore" onclick="go('store')"><strong>▣</strong>فروشگاه</button><button id="navAccount" onclick="go('account')"><strong>◉</strong>حساب</button></nav>
+<nav class="nav"><button id="navConnect" class="active" onclick="go('connect')"><strong>◎</strong>اتصال</button><button id="navAccount" onclick="go('account')"><strong>◉</strong>حساب کاربری</button></nav>
 <div id="toast" class="toast"></div>
 
 <script>
 const SUPABASE_URL="https://psvesfkxtmlnjyhphsfs.supabase.co";
 const SUPABASE_KEY="sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H";
-const PRODUCT={id:"v2box_300gb_3months",name:"V2Box — بسته ۳۰۰ گیگ سه‌ماهه",price:700000};
-let db=null,mode="login",inCart=false,servers=[],selected=-1,order=null;
+let db=null,mode="login",servers=[],selected=-1;
 const fa=n=>Number(n||0).toLocaleString("fa-IR");
 function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>e.classList.remove("show"),3000)}
-function go(page){document.querySelectorAll(".page").forEach(e=>e.classList.toggle("active",e.id===page));["connect","store","account"].forEach(p=>document.getElementById("nav"+p[0].toUpperCase()+p.slice(1)).classList.toggle("active",p===page));if(page==="account")refreshAccount();if(page==="store")renderCart()}
+function go(page){document.querySelectorAll(".page").forEach(e=>e.classList.toggle("active",e.id===page));["connect","account"].forEach(p=>document.getElementById("nav"+p[0].toUpperCase()+p.slice(1)).classList.toggle("active",p===page));if(page==="account")refreshAccount()}
 function nativeVpnStatus(state,detail){document.getElementById("vpnState").textContent=state||"نامشخص";document.getElementById("engineState").textContent=detail||"بدون جزئیات";document.getElementById("stateDot").classList.toggle("on",/روشن|متصل/.test(state||""));if(/ناموفق|خطا|لغو/.test(state||""))toast((state||"خطا")+" — "+(detail||""))}
 function loadSubscription(){const url=document.getElementById("subscriptionUrl").value.trim();if(!url){toast("لینک اشتراک را وارد کن");return}if(!/^https:\/\//i.test(url)){toast("لینک اشتراک باید HTTPS باشد");return}if(!window.V2GURD){toast("دریافت اشتراک فقط در نسخه اندروید فعال است");return}document.getElementById("loadSubBtn").disabled=true;document.getElementById("loadSubBtn").textContent="در حال دریافت…";window.V2GURD.loadSubscription(url)}
 window.subscriptionLoaded=function(items){document.getElementById("loadSubBtn").disabled=false;document.getElementById("loadSubBtn").textContent="دریافت فهرست سرورها";servers=Array.isArray(items)?items:[];selected=servers.length?0:-1;renderServers();toast(servers.length+" سرور دریافت شد")};
@@ -99,15 +84,11 @@ function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 function selectServer(i){if(!servers[i])return;selected=i;renderServers();toast("سرور انتخاب شد")}
 function connectSelected(){if(selected<0||!servers[selected]){toast("ابتدا لینک اشتراک را دریافت و یک سرور انتخاب کن");return}window.V2GURD.connect(servers[selected].uri)}
 function disconnectNativeVpn(){if(window.V2GURD)window.V2GURD.disconnect();else toast("فقط در اپ اندروید فعال است")}
-function addProduct(){inCart=true;renderCart();toast("محصول به سبد اضافه شد")}
-function renderCart(){const box=document.getElementById("cartBox"),btn=document.getElementById("checkoutBtn");if(!box)return;btn.disabled=!inCart;box.innerHTML=inCart?'<div class="line"><b>'+PRODUCT.name+'</b><b>'+fa(PRODUCT.price)+' تومان</b></div>':'<div class="empty">سبد خرید خالی است.</div>'}
 function setMode(m){mode=m;document.getElementById("authBtn").textContent=m==="login"?"ورود":"ساخت حساب"}
 async function authenticate(){if(!db){toast("اتصال به سرور برقرار نیست");return}const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;if(!email||!password){toast("ایمیل و رمز عبور را وارد کن");return}try{const r=mode==="login"?await db.auth.signInWithPassword({email,password}):await db.auth.signUp({email,password});if(r.error)throw r.error;toast(mode==="login"?"وارد حساب شدی":"حساب ساخته شد");await refreshAccount()}catch(e){toast(e.message||"ورود انجام نشد")}}
 async function signOut(){await db.auth.signOut();await refreshAccount();toast("از حساب خارج شدی")}
 async function refreshAccount(){if(!db)return;const {data:{user}}=await db.auth.getUser(),signed=!!user;document.getElementById("authBox").classList.toggle("hidden",signed);document.getElementById("userBox").classList.toggle("hidden",!signed);document.getElementById("ordersBox").innerHTML=signed?'<div class="empty">در حال دریافت سفارش‌ها…</div>':'<div class="empty">برای مشاهده سفارش‌ها وارد حساب شو.</div>';if(!signed)return;document.getElementById("userEmail").textContent=user.email||"";const q=await db.from("orders").select("id,order_number,status,total,created_at,order_items(product_name,quantity)").eq("user_id",user.id).order("created_at",{ascending:false}),box=document.getElementById("ordersBox");if(q.error){box.innerHTML='<div class="empty">خطا در دریافت سفارش‌ها</div>';return}if(!q.data.length){box.innerHTML='<div class="empty">هنوز سفارشی ثبت نکرده‌ای.</div>';return}box.innerHTML=q.data.map(o=>'<div class="line"><div><b>'+escapeHtml(o.order_number)+'</b><div class="muted">'+(o.order_items||[]).map(i=>escapeHtml(i.product_name)+" × "+i.quantity).join("، ")+'</div></div><div><b>'+fa(o.total)+' تومان</b><div class="muted">'+escapeHtml(o.status)+'</div></div></div>').join("")}
-async function checkout(){if(!inCart)return;if(!db){toast("اتصال به سرور برقرار نیست");return}const {data:{user}}=await db.auth.getUser();if(!user){toast("ابتدا وارد حساب کاربری شو");go("account");return}const b=document.getElementById("checkoutBtn");b.disabled=true;try{const {data,error}=await db.rpc("create_order",{p_items:[{product_key:PRODUCT.id,quantity:1}],p_discount_percent:0});if(error)throw error;if(!data?.order_id||!data?.order_number)throw new Error("سرور شماره سفارش برنگرداند");order={...data,email:user.email};inCart=false;renderCart();document.getElementById("invoiceBox").innerHTML='<div class="line"><span>شماره سفارش</span><b>'+escapeHtml(data.order_number)+'</b></div><div class="line"><span>محصول</span><b>'+escapeHtml(PRODUCT.name)+'</b></div><div class="line"><span>مبلغ نهایی</span><b>'+fa(data.total)+' تومان</b></div><p class="note">سفارش در سامانه ثبت شده است. رسید پرداخت را پس از واریز از طریق تلگرام ارسال کن.</p>';go("invoice");toast("سفارش "+data.order_number+" ثبت شد")}catch(e){toast(e.message||"ثبت سفارش ناموفق بود")}finally{b.disabled=false}}
-function sendReceipt(){if(!order)return;const text="سلام V2GURD\\nرسید پرداخت سفارش را ارسال می‌کنم.\\nشماره سفارش: "+order.order_number+"\\nایمیل: "+(order.email||"—")+"\\nمحصول: "+PRODUCT.name+"\\nمبلغ: "+fa(order.total)+" تومان\\nرسید را در ادامه ارسال می‌کنم.";location.href="https://t.me/Vtwoguard?text="+encodeURIComponent(text)}
-window.addEventListener("load",async()=>{renderCart();if(!window.supabase?.createClient){toast("کتابخانه حساب کاربری بارگذاری نشد");return}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);db.auth.onAuthStateChange(()=>refreshAccount());await refreshAccount()});
+window.addEventListener("load",async()=>{if(!window.supabase?.createClient){toast("کتابخانه حساب کاربری بارگذاری نشد");return}db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);db.auth.onAuthStateChange(()=>refreshAccount());await refreshAccount()});
 </script>
 </body>
 </html>
