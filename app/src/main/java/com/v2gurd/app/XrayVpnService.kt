@@ -8,12 +8,14 @@ import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.provider.Settings
+import android.util.Base64
 import android.util.Log
 import go.Seq
 import libv2ray.CoreCallbackHandler
 import libv2ray.CoreController
 import libv2ray.Libv2ray
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
@@ -62,7 +64,7 @@ class XrayVpnService : VpnService() {
         Seq.setContext(applicationContext)
         Libv2ray.initCoreEnv(
             assetDir.absolutePath,
-            Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: "v2gurd-android"
+            xudpBaseKey()
         )
 
         val builder = Builder()
@@ -95,6 +97,13 @@ class XrayVpnService : VpnService() {
 
         publish("در حال بررسی اتصال", "موتور روشن است؛ آزمایش سرور", false)
         healthTask = monitor.scheduleWithFixedDelay({ checkHealth(core, run) }, 0, 10, TimeUnit.SECONDS)
+    }
+
+    // Xray requires xudp.basekey to be exactly 32 bytes, encoded as unpadded URL-safe Base64.
+    private fun xudpBaseKey(): String {
+        val id = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID) ?: "v2gurd-android"
+        val key = MessageDigest.getInstance("SHA-256").digest(id.toByteArray(Charsets.UTF_8))
+        return Base64.encodeToString(key, Base64.URL_SAFE or Base64.NO_PADDING or Base64.NO_WRAP)
     }
 
     // "Connected" means a real HTTPS request succeeded through the proxy outbound.
