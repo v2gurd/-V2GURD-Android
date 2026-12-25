@@ -19,6 +19,9 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
@@ -29,7 +32,7 @@ public class MainActivity extends Activity {
     private static final int VPN_REQUEST = 701;
     private WebView webView;
     private String pendingConfig = "";
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final ExecutorService io = Executors.newFixedThreadPool(4);
 
     private final BroadcastReceiver statusReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
@@ -42,12 +45,8 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         IntentFilter filter = new IntentFilter(XrayVpnService.ACTION_STATUS);
-        if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(statusReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        } else {
-            registerReceiver(statusReceiver, filter);
-        }
-
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(statusReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(statusReceiver, filter);
         webView = new WebView(this);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
@@ -60,10 +59,7 @@ public class MainActivity extends Activity {
 
     private void startVpn(String config) {
         pendingConfig = config == null ? "" : config.trim();
-        if (pendingConfig.isEmpty()) {
-            notifyJs("خطا", "کانفیگ خالی است");
-            return;
-        }
+        if (pendingConfig.isEmpty()) { notifyJs("خطا", "کانفیگ خالی است"); return; }
         Intent prepare = VpnService.prepare(this);
         if (prepare != null) startActivityForResult(prepare, VPN_REQUEST);
         else launchVpnService();
@@ -97,12 +93,10 @@ public class MainActivity extends Activity {
         io.execute(() -> {
             HttpURLConnection connection = null;
             try {
-                java.net.URI parsed = new java.net.URI(address.trim());
-                if (!"https".equalsIgnoreCase(parsed.getScheme()) || parsed.getUserInfo() != null) {
+                URI parsed = new URI(address.trim());
+                if (!"https".equalsIgnoreCase(parsed.getScheme()) || parsed.getUserInfo() != null)
                     throw new IllegalArgumentException("فقط لینک HTTPS معتبر پذیرفته می‌شود");
-                }
-                URL url = parsed.toURL();
-                connection = (HttpURLConnection) url.openConnection();
+                connection = (HttpURLConnection) parsed.toURL().openConnection();
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(20000);
                 connection.setInstanceFollowRedirects(true);
@@ -110,12 +104,10 @@ public class MainActivity extends Activity {
                 connection.setRequestProperty("Accept-Encoding", "gzip");
                 int code = connection.getResponseCode();
                 if (code < 200 || code >= 300) throw new IllegalStateException("پاسخ سرور اشتراک: HTTP " + code);
-
                 InputStream stream = connection.getInputStream();
                 if ("gzip".equalsIgnoreCase(connection.getContentEncoding())) stream = new GZIPInputStream(stream);
                 ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-                byte[] chunk = new byte[8192];
-                int read, total = 0;
+                byte[] chunk = new byte[8192]; int read, total = 0;
                 while ((read = stream.read(chunk)) != -1) {
                     total += read;
                     if (total > 2 * 1024 * 1024) throw new IllegalStateException("حجم پاسخ اشتراک بیش از ۲ مگابایت است");
@@ -125,17 +117,11 @@ public class MainActivity extends Activity {
                 JSONArray servers = parseSubscription(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
                 if (servers.length() == 0) throw new IllegalStateException("هیچ کانفیگ پشتیبانی‌شده‌ای در پاسخ پیدا نشد");
                 final JSONArray result = servers;
-                runOnUiThread(() -> {
-                    if (webView != null) webView.evaluateJavascript("window.subscriptionLoaded(" + result.toString() + ")", null);
-                });
+                runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript("window.subscriptionLoaded(" + result + ")", null); });
             } catch (Exception e) {
                 String message = e.getMessage() == null ? "دریافت اشتراک ناموفق بود" : e.getMessage();
-                runOnUiThread(() -> {
-                    if (webView != null) webView.evaluateJavascript("window.subscriptionFailed(" + JSONObject.quote(message) + ")", null);
-                });
-            } finally {
-                if (connection != null) connection.disconnect();
-            }
+                runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript("window.subscriptionFailed(" + JSONObject.quote(message) + ")", null); });
+            } finally { if (connection != null) connection.disconnect(); }
         });
     }
 
@@ -152,15 +138,12 @@ public class MainActivity extends Activity {
                 if (candidate.contains("://")) decoded = candidate;
             } catch (Exception ignored) { }
         }
-
         JSONArray out = new JSONArray();
-        String[] lines = decoded.split("[\\r\\n]+");
-        for (String rawLine : lines) {
+        for (String rawLine : decoded.split("[\\r\\n]+")) {
             String line = rawLine.trim();
             int comment = line.indexOf('#');
             String remark = comment >= 0 ? safeDecode(line.substring(comment + 1)) : "";
-            String uri = comment >= 0 ? line.substring(0, comment) : line;
-            uri = uri.trim();
+            String uri = (comment >= 0 ? line.substring(0, comment) : line).trim();
             String protocol = "";
             if (uri.startsWith("vless://")) protocol = "VLESS";
             else if (uri.startsWith("vmess://")) protocol = "VMess";
@@ -168,10 +151,7 @@ public class MainActivity extends Activity {
             else if (uri.startsWith("ss://")) protocol = "Shadowsocks";
             if (protocol.isEmpty()) continue;
             if (remark.isEmpty()) remark = protocol + " · " + (out.length() + 1);
-            JSONObject item = new JSONObject();
-            item.put("name", remark);
-            item.put("protocol", protocol);
-            item.put("uri", uri);
+            JSONObject item = new JSONObject().put("name", remark).put("protocol", protocol).put("uri", uri);
             out.put(item);
         }
         return out;
@@ -182,18 +162,77 @@ public class MainActivity extends Activity {
         catch (Exception e) { return value; }
     }
 
-    private class Bridge {
-        @JavascriptInterface public void connect(String config) {
-            runOnUiThread(() -> startVpn(config));
+    // TCP connect latency: a practical reachability/latency estimate, not ICMP ping.
+    private void pingServer(String link, int index) {
+        io.execute(() -> {
+            long started = System.nanoTime();
+            try {
+                HostPort endpoint = endpointFor(link);
+                try (Socket socket = new Socket()) {
+                    socket.connect(new InetSocketAddress(endpoint.host, endpoint.port), 4500);
+                }
+                long ms = (System.nanoTime() - started) / 1_000_000L;
+                sendPingResult(index, ms, false);
+            } catch (Exception e) {
+                sendPingResult(index, -1, true);
+            }
+        });
+    }
+
+    private static class HostPort {
+        final String host; final int port;
+        HostPort(String h, int p) { host = h; port = p; }
+    }
+
+    private HostPort endpointFor(String link) throws Exception {
+        String raw = link.trim();
+        if (raw.startsWith("vmess://")) {
+            String encoded = raw.substring(8).split("#", 2)[0];
+            StringBuilder padBuilder = new StringBuilder(encoded);
+            while (padBuilder.length() % 4 != 0) padBuilder.append("=");
+            String padded = padBuilder.toString();
+            byte[] data;
+            try { data = android.util.Base64.decode(padded, android.util.Base64.URL_SAFE | android.util.Base64.NO_WRAP); }
+            catch (Exception e) { data = android.util.Base64.decode(padded, android.util.Base64.DEFAULT); }
+            JSONObject vmess = new JSONObject(new String(data, StandardCharsets.UTF_8));
+            String host = vmess.optString("add");
+            int port = vmess.optInt("port", 443);
+            if (host.isEmpty() || port < 1 || port > 65535) throw new IllegalArgumentException("VMess endpoint invalid");
+            return new HostPort(host, port);
         }
+        if (raw.startsWith("ss://")) {
+            String rest = raw.substring(5).split("#", 2)[0];
+            URI u;
+            try {
+                u = new URI("ss://" + rest);
+                if (u.getHost() != null && u.getPort() > 0) return new HostPort(u.getHost(), u.getPort());
+            } catch (Exception ignored) { }
+            String decoded = new String(android.util.Base64.decode(rest, android.util.Base64.DEFAULT), StandardCharsets.UTF_8);
+            u = new URI("ss://" + decoded);
+            if (u.getHost() == null || u.getPort() < 1) throw new IllegalArgumentException("Shadowsocks endpoint invalid");
+            return new HostPort(u.getHost(), u.getPort());
+        }
+        URI u = new URI(raw);
+        if (u.getHost() == null || u.getPort() < 1 || u.getPort() > 65535)
+            throw new IllegalArgumentException("Server address/port missing");
+        return new HostPort(u.getHost(), u.getPort());
+    }
+
+    private void sendPingResult(int index, long ms, boolean failed) {
+        if (webView == null) return;
+        String js = "window.serverPingResult && window.serverPingResult(" + index + "," + ms + "," + failed + ")";
+        webView.post(() -> { if (webView != null) webView.evaluateJavascript(js, null); });
+    }
+
+    private class Bridge {
+        @JavascriptInterface public void connect(String config) { runOnUiThread(() -> startVpn(config)); }
         @JavascriptInterface public void disconnect() {
             Intent i = new Intent(MainActivity.this, XrayVpnService.class);
             i.setAction(XrayVpnService.ACTION_STOP);
             startService(i);
         }
-        @JavascriptInterface public void loadSubscription(String url) {
-            fetchSubscription(url);
-        }
+        @JavascriptInterface public void loadSubscription(String url) { fetchSubscription(url); }
+        @JavascriptInterface public void pingServer(String uri, int index) { MainActivity.this.pingServer(uri, index); }
     }
 
     @Override protected void onDestroy() {
