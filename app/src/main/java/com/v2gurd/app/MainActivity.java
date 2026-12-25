@@ -165,6 +165,12 @@ public class MainActivity extends Activity {
             else if (uri.startsWith("trojan://")) protocol = "Trojan";
             else if (uri.startsWith("ss://")) protocol = "Shadowsocks";
             if (protocol.isEmpty()) continue;
+            if (remark.isEmpty() && protocol.equals("VMess")) {
+                try {
+                    String b64 = uri.substring(8).replace('-', '+').replace('_', '/');
+                    remark = new JSONObject(new String(android.util.Base64.decode(b64, android.util.Base64.DEFAULT), StandardCharsets.UTF_8)).optString("ps");
+                } catch (Exception ignored) { }
+            }
             if (remark.isEmpty()) remark = protocol + " · " + (out.length() + 1);
             JSONObject item = new JSONObject().put("name", remark).put("protocol", protocol).put("uri", uri);
             out.put(item);
@@ -173,7 +179,7 @@ public class MainActivity extends Activity {
     }
 
     private String safeDecode(String value) {
-        try { return java.net.URLDecoder.decode(value, "UTF-8"); }
+        try { return java.net.URLDecoder.decode(value.replace("+", "%2B"), "UTF-8"); }
         catch (Exception e) { return value; }
     }
 
