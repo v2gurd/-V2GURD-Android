@@ -19,7 +19,6 @@ object XrayConfigBuilder {
         val root = JSONObject()
         root.put("log", JSONObject().put("loglevel", "warning"))
         root.put("dns", JSONObject().put("servers", org.json.JSONArray().put("1.1.1.1").put("8.8.8.8")))
-        // The TUN inbound is required; CoreController.startLoop attaches the fd to it.
         val inbounds = org.json.JSONArray()
             .put(JSONObject().put("tag", "socks").put("port", 10808)
                 .put("protocol", "socks").put("listen", "127.0.0.1")
@@ -29,13 +28,15 @@ object XrayConfigBuilder {
                 .put("sniffing", JSONObject().put("enabled", true)
                     .put("destOverride", org.json.JSONArray().put("http").put("tls").put("quic"))))
         root.put("inbounds", inbounds)
+
+        // The proxy outbound is deliberately first. With no routing rules,
+        // Xray sends traffic through the first outbound by default.
         root.put("outbounds", org.json.JSONArray().put(outbound)
             .put(JSONObject().put("tag", "direct").put("protocol", "freedom"))
             .put(JSONObject().put("tag", "block").put("protocol", "blackhole")))
-        root.put("routing", JSONObject().put("domainStrategy", "AsIs")
-            .put("rules", org.json.JSONArray().put(JSONObject()
-                .put("type", "field").put("ip", org.json.JSONArray().put("geoip:private"))
-                .put("outboundTag", "direct"))))
+
+        // Do not add geoip:private here. This Xray build does not include
+        // the geodata rule referenced by that alias and rejects the config.
         return root.toString()
     }
 
