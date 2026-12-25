@@ -72,6 +72,9 @@ class XrayVpnService : VpnService() {
             .addDnsServer("1.1.1.1")
             .addDnsServer("8.8.8.8")
             .addRoute("0.0.0.0", 0)
+            // Send IPv6 into the tunnel too, so it cannot bypass the VPN and expose the real IP.
+            .addAddress("fd00:10:10::2", 128)
+            .addRoute("::", 0)
         // Keeps Xray's own sockets outside the VPN to prevent a routing loop.
         builder.addDisallowedApplication(packageName)
         val pfd = builder.establish() ?: error("اندروید رابط VPN را ایجاد نکرد")
