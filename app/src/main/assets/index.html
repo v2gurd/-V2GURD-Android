@@ -14,6 +14,27 @@ body.dark{--bg:#0b1411;--surface:#14221c;--surface2:#1b3027;--line:#294237;--ink
 body.dark .field{background:#101d17;color:var(--ink)}body.dark .btn.secondary{background:#1b3027;color:#d7e9df;border-color:var(--line)}body.dark .server button,body.dark .iconbtn{background:#14221c;color:var(--ink);border-color:var(--line)}body.dark .nav{background:#14221cf2;border-color:var(--line)}
 .settingRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid var(--line)}.settingRow:last-child{border-bottom:0}.settingText b{font-size:12px;display:block}.settingText small{font-size:10px;color:var(--muted);display:block;margin-top:6px;line-height:1.8}.switch{width:48px;height:28px;border:0;border-radius:20px;background:#cbd7d0;position:relative;flex:none;padding:0}.switch:after{content:"";position:absolute;width:20px;height:20px;top:4px;right:4px;border-radius:50%;background:white;transition:.2s}.switch.on{background:var(--accent)}.switch.on:after{right:24px}
 img.mark{background:none;padding:0}.orb img{width:92px;height:92px;position:relative}
+</style><style id="min">
+body{--bg:#f6f6f4;--card:#fff;--tx:#17181a;--mu:#74777d;--ln:#e8e8e4;--ac:#2563eb;background:var(--bg)!important;color:var(--tx)!important}
+body.dark{--bg:#111214;--card:#1a1b1e;--tx:#f2f2f0;--mu:#9a9da3;--ln:#2a2c30;--ac:#5b8cff}
+body::before,body::after{display:none!important}
+header,.card,nav{background:var(--card)!important;border:1px solid var(--ln)!important;box-shadow:none!important;color:var(--tx)!important}
+.card{border-radius:20px!important;padding:20px!important;margin-bottom:14px}
+h1,h2,b{color:var(--tx)!important}p,small,.stateLabel,.muted{color:var(--mu)!important}
+.hello,.eyebrow,.section,header .iconbtn,header small{display:none!important}
+header{border:0!important;background:none!important;justify-content:center}
+.ptitle{font-size:22px;margin:8px 4px 16px}
+.btn{background:var(--ac)!important;color:#fff!important;border:0!important;border-radius:14px!important;box-shadow:none!important}
+.btn.secondary,.btn.ghost{background:transparent!important;color:var(--tx)!important;border:1px solid var(--ln)!important}
+.btn:disabled{opacity:.45}
+.field{background:var(--bg)!important;color:var(--tx)!important;border:1px solid var(--ln)!important}
+.orb{width:132px!important;height:132px!important;margin:24px auto!important;border-radius:50%!important;border:1px solid var(--ln)!important;background:var(--card)!important;display:grid;place-items:center;box-shadow:0 18px 40px #0000001f!important;animation:float 6s ease-in-out infinite!important}
+.orb::before,.orb::after{display:none!important}.orb img{width:72px!important;height:72px!important;border-radius:20px}
+@keyframes float{50%{transform:translateY(-6px)}}
+nav{display:flex!important;grid-template-columns:none!important}
+nav button{flex:1;background:none!important;border:0!important;color:var(--mu)!important;font:inherit;font-size:12px!important;padding:12px 0!important}
+nav button.on{color:var(--ac)!important;font-weight:700}
+@media(prefers-reduced-motion:reduce){.orb{animation:none!important}}
 </style></head>
 <body><div class="shell">
 <header><div class="brand"><img class="mark" src="logo.png" alt=""><div><b>V2GURD</b><small>SECURE CONNECTION</small></div></div><button class="iconbtn" onclick="go('settings')" aria-label="تنظیمات">⚙</button></header>
@@ -22,6 +43,12 @@ img.mark{background:none;padding:0}.orb img{width:92px;height:92px;position:rela
 <div class="card connection"><div class="stateRow"><span class="stateLabel">وضعیت اتصال</span><span class="state"><i class="dot" id="stateDot"></i><b id="vpnState">آماده اتصال</b></span></div><div class="orb"><img src="logo.png" alt="V2GURD"></div><div class="stateRow"><span class="stateLabel">سرور انتخاب‌شده</span><b id="selectedName" style="font-size:11px">انتخاب نشده</b></div><div class="stateRow" style="margin-top:12px"><span class="stateLabel">وضعیت موتور</span><b id="engineState" style="font-size:10px">Xray در انتظار</b></div><button class="btn" id="vpnConnect" onclick="connectSelected()">اتصال</button><button class="btn secondary" onclick="disconnectNativeVpn()">قطع اتصال</button></div>
 <div class="section"><h2>اشتراک سرورها</h2><small id="serverCount">۰ سرور</small></div>
 <div class="card"><input id="subscriptionUrl" class="field" placeholder="https:// لینک اشتراک را وارد کن"><button class="btn ghost" id="loadSubBtn" onclick="loadSubscription()">دریافت فهرست سرورها</button><button class="btn secondary" id="refreshServersBtn" onclick="refreshServers()">به‌روزرسانی سرورها</button><div id="serverList"><div class="empty">هنوز اشتراکی اضافه نشده است.</div></div><p class="note">پینگ نمایش‌داده‌شده، زمان برقراری اتصال TCP تا سرور است و با تأخیر واقعی داخل تونل یکسان نیست.</p></div>
+<div class="section"><h2>خرید سرویس</h2></div>
+<div class="card"><p class="note">برای خرید اشتراک وارد سایت V2GURD شوید.</p><button class="btn" onclick="openSite()">خرید سرویس</button></div>
+<div class="section"><h2>سرویس رایگان</h2></div>
+<div class="card"><button class="btn secondary" disabled>بعداً فعال می‌شود</button></div>
+<div class="section"><h2>پشتیبانی</h2></div>
+<div class="card"><p class="note">سؤال یا مشکلی دارید؟ از طریق سایت با ما در ارتباط باشید.</p><button class="btn ghost" onclick="openSite()">ارتباط با پشتیبانی</button></div>
 </section>
 <section id="settings" class="page">
 <div class="hello"><div class="eyebrow">APP PREFERENCES</div><h1>تنظیمات</h1><p>ظاهر برنامه و مدیریت تنظیمات اتصال.</p></div>
@@ -55,4 +82,81 @@ function toggleTheme(){applyTheme(!document.body.classList.contains("dark"))}
 function refreshSettings(){const saved=localStorage.getItem("v2gurd_subscription_url")||"";document.getElementById("savedSubscriptionLabel").textContent=saved?saved:"لینکی ذخیره نشده است.";const dark=localStorage.getItem("v2gurd_dark_mode")==="1";const b=document.getElementById("themeToggle");if(b){b.classList.toggle("on",dark);b.setAttribute("aria-checked",dark?"true":"false")}}
 function clearSavedSubscription(){localStorage.removeItem("v2gurd_subscription_url");document.getElementById("subscriptionUrl").value="";document.getElementById("savedSubscriptionLabel").textContent="لینکی ذخیره نشده است.";toast("لینک اشتراک ذخیره‌شده پاک شد")}
 window.addEventListener("load",()=>{if(window.V2GURD)document.getElementById("appVersion").textContent=window.V2GURD.appVersion();const saved=localStorage.getItem("v2gurd_subscription_url");if(saved)document.getElementById("subscriptionUrl").value=saved;applyTheme(localStorage.getItem("v2gurd_dark_mode")==="1")});
+</script><script>
+function openSite(){if(window.V2GURD&&V2GURD.openSite)V2GURD.openSite();else location.href='https://v2gurd.ir'}
+(function(){})();
+</script><script>
+(function(){
+const $=id=>document.getElementById(id),N=window.V2GURD;
+const card=document.querySelector('#connect .connection');
+card.insertAdjacentHTML('beforeend','<button class="btn ghost" id="best">اتصال به بهترین سرور</button><p id="live" style="text-align:center"></p>');
+card.insertAdjacentHTML('afterend','<div class="card" id="usage" style="display:none;text-align:center"><div id="ring" style="width:110px;height:110px;margin:auto;border-radius:50%;display:grid;place-items:center"><b id="pct" style="background:#0b1730;width:86px;height:86px;border-radius:50%;display:grid;place-items:center"></b></div><p id="left"></p><p id="warn" style="color:#fbbf24!important"></p><button class="btn" id="renew" style="display:none" onclick="openSite()">تمدید سرویس</button></div><div class="card"><button class="btn secondary" id="qr">اسکن QR اشتراک</button><button class="btn secondary" id="pick">برنامه‌های بدون VPN</button><div id="apps" style="display:none;max-height:260px;overflow:auto"></div></div>');
+
+window.subInfo=function(h){const v={};h.split(';').forEach(x=>{const [k,n]=x.split('=');if(n)v[k.trim()]=+n});
+const used=(v.upload||0)+(v.download||0),total=v.total||0,days=v.expire?Math.ceil((v.expire*1000-Date.now())/864e5):null;
+$('usage').style.display=total||v.expire?'block':'none';
+const p=total?Math.max(0,Math.round(100-used*100/total)):100;
+$('ring').style.background='conic-gradient(#22d3ee '+p+'%,#ffffff1a 0)';$('pct').textContent=total?fa(p)+'٪':'∞';
+$('left').textContent=(total?fa(Math.max(0,(total-used)/1073741824).toFixed(1))+' گیگ باقی‌مانده':'حجم نامحدود')+(days===null?'':'، '+fa(Math.max(0,days))+' روز');
+const low=(total&&p<=10)||(days!==null&&days<=3);
+$('warn').textContent=low?'اشتراک شما رو به پایان است':'';$('renew').style.display=low?'block':'none'};
+
+let got=null,timer;const old=window.serverPingResult;
+function finish(){if(!got)return;clearTimeout(timer);let b=-1;got.forEach((ms,i)=>{if(b<0||ms<got.get(b))b=i});got=null;$('best').disabled=false;
+if(b<0){toast('هیچ سروری پاسخ نداد');return}selected=b;renderServers();connectSelected()}
+window.serverPingResult=function(i,ms,err){old(i,ms,err);if(!got)return;got.set(i,err?1e9:ms);if(got.size>=servers.length){got.forEach((m,k)=>{if(m===1e9)got.delete(k)});finish()}};
+$('best').onclick=()=>{if(!N||!servers.length){toast('ابتدا لینک اشتراک را دریافت کن');return}got=new Map();$('best').disabled=true;pingAllServers();timer=setTimeout(()=>{got.forEach((m,k)=>{if(m===1e9)got.delete(k)});finish()},15000)};
+
+let prev=null,since=0;const speed=b=>b>1048576?fa((b/1048576).toFixed(1))+' مگ':fa(Math.round(b/1024))+' کیلو';
+setInterval(()=>{if(!N)return;const [r,t,on]=N.stats().split(',').map(Number);if(!on){since=0;prev=null;$('live').textContent='';return}
+since=since||Date.now();const s=Math.floor((Date.now()-since)/1000);
+if(prev)$('live').textContent='↓ '+speed(r-prev[0])+'  ↑ '+speed(t-prev[1])+' در ثانیه، زمان '+new Date(s*1000).toISOString().slice(11,19);prev=[r,t]},1000);
+
+$('qr').onclick=()=>N&&N.scanQr();
+window.qrResult=t=>{if(!t.startsWith('https://')){toast('این QR لینک اشتراک نیست');return}$('subscriptionUrl').value=t;loadSubscription()};
+$('pick').onclick=()=>{if(!N)return;const box=$('apps');if(box.style.display==='block'){box.style.display='none';return}box.style.display='block';box.textContent='';
+JSON.parse(N.apps()).forEach(a=>{const l=document.createElement('label'),c=document.createElement('input');l.style.cssText='display:block;padding:8px';c.type='checkbox';c.value=a.p;c.checked=a.off;
+c.onchange=()=>{N.setBypass([...box.querySelectorAll(':checked')].map(x=>x.value).join(','));toast('از اتصال بعدی اعمال می‌شود')};l.append(c,' '+a.n);box.append(l)})};
+})();
+</script><script>
+(function(){
+const $=s=>document.querySelector(s),first=$('#connect'),host=first.parentNode;
+const card=t=>[...document.querySelectorAll('#connect .card')].find(c=>c.textContent.includes(t));
+const pages={connect:'اتصال',servers:'سرورها',service:'سرویس',support:'پشتیبانی',settings:'تنظیمات'};
+const parts={servers:[$('#subscriptionUrl').closest('.card'),$('#qr')],service:[$('#usage'),card('وارد سایت'),card('بعداً فعال')],support:[card('ارتباط با پشتیبانی')],settings:[$('#pick')]};
+if(parts.servers[1]){const q=document.createElement('div');q.className='card';q.append($('#qr'));parts.servers[1]=q}
+if($('#pick'))parts.settings=[$('#pick').closest('.card')];
+for(const id in pages){let p=document.getElementById(id);if(!p){p=document.createElement('section');p.id=id;p.className='page';host.insertBefore(p,$('#settings'))}
+(parts[id]||[]).forEach(e=>e&&(id==='settings'?p.prepend(e):p.append(e)));
+if(id!=='connect'){const h=document.createElement('h1');h.className='ptitle';h.textContent=pages[id];p.prepend(h)}}
+const nav=$('nav');nav.textContent='';
+window.go=id=>{document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id===id));[...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.p===id));scrollTo(0,0)};
+for(const id in pages){const b=document.createElement('button');b.dataset.p=id;b.textContent=pages[id];b.onclick=()=>go(id);nav.append(b)}
+const fr=card('بعداً فعال');if(fr){const b=document.createElement('b');b.textContent='سرویس رایگان';fr.prepend(b)}go('connect')})();
+</script><style>
+#vpnConnect,#vpnConnect+.btn{display:none!important}
+#slide{direction:ltr;position:relative;height:68px;margin:18px 0 10px;border-radius:34px;background:var(--bg);border:1px solid var(--ln);touch-action:none;user-select:none;overflow:hidden}
+#fill{position:absolute;left:0;top:0;bottom:0;width:68px;border-radius:34px;background:var(--ac);opacity:.18}
+#knob{position:absolute;top:5px;left:5px;width:56px;height:56px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:24px;box-shadow:0 4px 14px #2563eb55;cursor:grab}
+#hint{position:absolute;inset:0;display:grid;place-items:center;color:var(--mu);direction:rtl;pointer-events:none}
+#slide.on #knob{background:#16a34a}#slide.on #fill{background:#16a34a}
+.snap #knob,.snap #fill{transition:.3s}
+</style><script>
+(function(){
+const anchor=document.getElementById('vpnConnect');
+anchor.insertAdjacentHTML('beforebegin','<div id="slide" class="snap"><div id="fill"></div><span id="hint"></span><button id="knob" aria-label="اتصال یا قطع">⏻</button></div>');
+const $=i=>document.getElementById(i),box=$('slide'),knob=$('knob');let start=null,x=0;
+const max=()=>box.clientWidth-68;
+const isOn=()=>['متصل','در حال راه‌اندازی','در حال بررسی اتصال','سرور پاسخ نمی‌دهد'].includes($('vpnState').textContent.trim());
+function place(v){x=Math.max(0,Math.min(max(),v));knob.style.transform='translateX('+x+'px)';$('fill').style.width=(68+x)+'px'}
+function sync(){if(start!==null)return;const on=isOn(),st=$('vpnState').textContent.trim();box.classList.toggle('on',st==='متصل');place(on?max():0);
+$('hint').textContent=!on?'برای اتصال بکشید':st==='متصل'?'برای قطع برگردانید':st}
+const toggle=()=>isOn()?disconnectNativeVpn():connectSelected();
+knob.onpointerdown=e=>{start=e.clientX-x;box.classList.remove('snap');knob.setPointerCapture(e.pointerId)};
+knob.onpointermove=e=>{if(start!==null)place(e.clientX-start)};
+knob.onpointerup=knob.onpointercancel=e=>{if(start===null)return;const on=isOn(),done=e.type==='pointerup'&&(on?x<max()*.25:x>max()*.75);start=null;box.classList.add('snap');
+if(done){navigator.vibrate&&navigator.vibrate(30);toggle()}sync()};
+knob.onclick=e=>{if(e.detail===0)toggle()};
+new ResizeObserver(sync).observe(box);setInterval(sync,500);sync();
+})();
 </script></body></html>
