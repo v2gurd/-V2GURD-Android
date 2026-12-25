@@ -11,14 +11,30 @@ android {
         applicationId 'com.v2gurd.app'
         minSdk 24
         targetSdk 35
-        versionCode 3
-        versionName '1.2.0'
+        versionCode((findProperty('appVersionCode') ?: '4').toInteger())
+        versionName(findProperty('appVersionName') ?: '1.2.1')
+        buildConfigField 'String', 'GIT_SHA', "\"${(System.getenv('GITHUB_SHA') ?: 'local').take(7)}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    def keystore = System.getenv('V2GURD_KEYSTORE_PATH')
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv('V2GURD_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('V2GURD_KEY_ALIAS')
+                keyPassword System.getenv('V2GURD_KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
-        debug {
-        }
         release {
+            if (keystore) signingConfig signingConfigs.release
             minifyEnabled false
         }
     }

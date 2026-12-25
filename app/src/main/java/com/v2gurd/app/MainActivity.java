@@ -38,7 +38,8 @@ public class MainActivity extends Activity {
         @Override public void onReceive(Context context, Intent intent) {
             String state = intent.getStringExtra("state");
             String detail = intent.getStringExtra("detail");
-            notifyJs(state == null ? "نامشخص" : state, detail == null ? "" : detail);
+            notifyJs(state == null ? "نامشخص" : state, detail == null ? "" : detail,
+                    intent.getBooleanExtra("connected", false));
         }
     };
 
@@ -51,7 +52,11 @@ public class MainActivity extends Activity {
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                notifyJs(XrayVpnService.lastState, XrayVpnService.lastDetail, XrayVpnService.lastConnected);
+            }
+        });
         webView.addJavascriptInterface(new Bridge(), "V2GURD");
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
@@ -59,7 +64,7 @@ public class MainActivity extends Activity {
 
     private void startVpn(String config) {
         pendingConfig = config == null ? "" : config.trim();
-        if (pendingConfig.isEmpty()) { notifyJs("خطا", "کانفیگ خالی است"); return; }
+        if (pendingConfig.isEmpty()) { notifyJs("خطا", "کانفیگ خالی است", false); return; }
         Intent prepare = VpnService.prepare(this);
         if (prepare != null) startActivityForResult(prepare, VPN_REQUEST);
         else launchVpnService();
@@ -70,21 +75,20 @@ public class MainActivity extends Activity {
         i.setAction(XrayVpnService.ACTION_START);
         i.putExtra(XrayVpnService.EXTRA_CONFIG, pendingConfig);
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
-        notifyJs("در حال راه‌اندازی", "در انتظار پاسخ موتور Xray");
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == VPN_REQUEST) {
             if (resultCode == RESULT_OK) launchVpnService();
-            else notifyJs("مجوز رد شد", "اجازه ایجاد VPN داده نشد");
+            else notifyJs("مجوز رد شد", "اجازه ایجاد VPN داده نشد", false);
         }
     }
 
-    private void notifyJs(String state, String detail) {
+    private void notifyJs(String state, String detail, boolean connected) {
         if (webView != null) {
             String js = "window.nativeVpnStatus && window.nativeVpnStatus(" +
-                    JSONObject.quote(state) + "," + JSONObject.quote(detail) + ")";
+                    JSONObject.quote(state) + "," + JSONObject.quote(detail) + "," + connected + ")";
             webView.post(() -> webView.evaluateJavascript(js, null));
         }
     }
@@ -231,6 +235,7 @@ public class MainActivity extends Activity {
             i.setAction(XrayVpnService.ACTION_STOP);
             startService(i);
         }
+        @JavascriptInterface public String appVersion() { return BuildConfig.VERSION_NAME + " (" + BuildConfig.GIT_SHA + ")"; }
         @JavascriptInterface public void loadSubscription(String url) { fetchSubscription(url); }
         @JavascriptInterface public void pingServer(String uri, int index) { MainActivity.this.pingServer(uri, index); }
     }
