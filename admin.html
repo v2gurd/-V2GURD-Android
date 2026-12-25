@@ -13,7 +13,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{max-width:
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><div class="logo">V</div><div><h1>V2GURD <span class="muted">/ مدیریت</span></h1><small id="who" class="muted">پنل مدیریت امن</small></div></div><button id="logout" class="btn hidden" onclick="logout()">خروج</button></header>
-<section id="loginBox" class="panel login"><h2>ورود مدیر</h2><p class="muted">با حساب مدیر ثبت‌شده در Supabase وارد شوید.</p><label>ایمیل</label><input id="email" class="field" type="email" autocomplete="username" dir="ltr"><label>رمز عبور</label><input id="password" class="field" type="password" autocomplete="current-password" dir="ltr"><button class="btn primary" style="width:100%" onclick="login()">ورود امن</button><p id="loginMsg" class="muted"></p></section>
+<section id="loginBox" class="panel login"><h2>ورود مدیر</h2><p class="muted">با حساب مدیر ثبت‌شده در Supabase وارد شوید.</p><label>ایمیل</label><input id="email" class="field" type="email" autocomplete="username" dir="ltr"><label>رمز عبور</label><input id="password" class="field" type="password" autocomplete="current-password" dir="ltr"><button id="loginBtn" class="btn primary" style="width:100%" onclick="login()">ورود امن</button><p id="loginMsg" class="muted"></p></section>
 <div id="app" class="hidden">
 <div class="notice">دسترسی فقط برای حسابی فعال است که شناسه آن در جدول <b>v2g_admins</b> ثبت شده باشد. کلید محرمانه service_role در این صفحه وجود ندارد.</div>
 <div class="stats"><div class="stat"><small>کاربران</small><b id="sUsers">—</b></div><div class="stat"><small>سفارش‌های باز</small><b id="sOrders">—</b></div><div class="stat"><small>درخواست‌های باز</small><b id="sRequests">—</b></div><div class="stat"><small>اشتراک‌های فعال</small><b id="sSubs">—</b></div></div>
@@ -32,15 +32,53 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{max-width:
 <div id="toast" class="toast hidden"></div><div class="foot">V2GURD Admin · Supabase RLS</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const URL="https://psvesfkxtmlnjyhphsfs.supabase.co",KEY="sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H",db=supabase.createClient(URL,KEY);
+const URL="https://psvesfkxtmlnjyhphsfs.supabase.co",KEY="sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H";
+const db=window.supabase?.createClient ? window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
 let D={users:[],orders:[],requests:[],subs:[],devices:[],news:[],settings:null,logs:[]};
 const $=x=>document.getElementById(x),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),num=x=>Number(x||0).toLocaleString("fa-IR"),dt=x=>x?new Date(x).toLocaleString("fa-IR"):"—";
 function say(x){$("toast").textContent=x;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3200)}
 function pill(x){let n={pending:"در انتظار",approved:"تأیید",rejected:"رد",done:"انجام‌شده",active:"فعال",inactive:"غیرفعال"};return '<span class="pill '+esc(x)+'">'+(n[x]||esc(x||"—"))+'</span>'}
-async function login(){let {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMsg").textContent="ورود ناموفق: "+error.message;return}let {data:ok,error:e}=await db.rpc("v2g_is_admin");if(e||ok!==true){await db.auth.signOut();$("loginMsg").textContent="این حساب مدیر مجاز نیست.";return}await enter(data.user)}
-async function allowed(){let {data:{user}}=await db.auth.getUser();if(!user)return false;let {data,error}=await db.rpc("v2g_is_admin");if(error||data!==true){await db.auth.signOut();return false}return true}
-async function enter(u){$("loginBox").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=u.email||"مدیر";await loadAll()}
-async function logout(){await db.auth.signOut();$("app").classList.add("hidden");$("logout").classList.add("hidden");$("loginBox").classList.remove("hidden");$("password").value=""}
+async function login(){
+  const btn=$("loginBtn"),msg=$("loginMsg");
+  msg.textContent="";
+  if(!db){msg.textContent="کتابخانه اتصال به سرور بارگذاری نشده؛ اینترنت یا دسترسی به cdn.jsdelivr.net را بررسی کن.";return}
+  const email=$("email").value.trim(),password=$("password").value;
+  if(!email||!password){msg.textContent="ایمیل و رمز عبور را وارد کن.";return}
+  btn.disabled=true;btn.textContent="در حال بررسی...";
+  const timeout=(promise,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+"؛ زمان پاسخ‌گویی تمام شد. صفحه را تازه‌سازی و دوباره امتحان کن.")),15000))]);
+  try{
+    const {data,error}=await timeout(db.auth.signInWithPassword({email,password}),"ارتباط با Supabase");
+    if(error) throw new Error("ورود ناموفق: "+error.message);
+    if(!data?.user) throw new Error("ورود انجام شد اما اطلاعات حساب دریافت نشد.");
+    const {data:ok,error:checkError}=await timeout(db.rpc("v2g_is_admin"),"بررسی دسترسی مدیر");
+    if(checkError) throw new Error("ورود انجام شد، اما بررسی مدیر خطا داد: "+checkError.message);
+    if(ok!==true) throw new Error("این حساب در جدول v2g_admins مجوز مدیریت ندارد یا شناسه آن با حساب ورود یکسان نیست.");
+    await enter(data.user);
+  }catch(e){
+    try{await db.auth.signOut()}catch(_){}
+    msg.textContent=e?.message||"خطای ناشناخته هنگام ورود";
+  }finally{
+    btn.disabled=false;btn.textContent="ورود امن";
+  }
+}
+async function allowed(){
+  if(!db)return false;
+  try{
+    const {data:{user},error:userError}=await db.auth.getUser();
+    if(userError||!user)return false;
+    const {data,error}=await db.rpc("v2g_is_admin");
+    if(error||data!==true){await db.auth.signOut();return false}
+    return true;
+  }catch(_){return false}
+}
+async function enter(u){
+  $("loginBox").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=u.email||"مدیر";
+  await loadAll();
+}
+async function logout(){
+  if(db)try{await db.auth.signOut()}catch(_){}
+  $("app").classList.add("hidden");$("logout").classList.add("hidden");$("loginBox").classList.remove("hidden");$("password").value="";
+}
 async function get(t,c,o){let q=db.from(t).select(c);if(o)q=q.order(o,{ascending:false});let {data,error}=await q;if(error)throw error;return data||[]}
 async function loadAll(){try{if(!await allowed()){logout();return}let a=await Promise.all([get("v2g_accounts","id,phone,max_devices,created_at","created_at"),get("v2g_orders","id,account_id,device,plan,amount,receipt,status,created_at","created_at"),get("v2g_requests","id,account_id,kind,want,note,model,status,reply,created_at","created_at"),get("v2g_subs","account_id,gb,expires_at,active","expires_at"),get("v2g_account_devices","account_id,device,model,last_login","last_login"),get("v2g_news","id,title,body,link,active,created_at","id"),get("v2g_settings","id,card_number,card_owner,price,ad_on,ad_text"),get("v2g_logs","id,actor,tbl,action,row_id,at","at")]);[D.users,D.orders,D.requests,D.subs,D.devices,D.news,D.settings,D.logs]=a;D.settings=D.settings[0]||null;render();say("اطلاعات به‌روز شد")}catch(e){say("خطا: "+e.message)}}
 function phone(id){return D.users.find(x=>x.id===id)?.phone||id||"—"}
@@ -67,5 +105,12 @@ function renderSettings(){if(!D.settings)return;let s=D.settings;$("cardNumber")
 async function saveSettings(){let s=D.settings,p={card_number:$("cardNumber").value.trim(),card_owner:$("cardOwner").value.trim(),price:Number($("price").value),ad_on:$("adOn").value==="true",ad_text:$("adText").value};let {error}=await db.from("v2g_settings").update(p).eq("id",s.id);if(error){say(error.message);return}say("تنظیمات ذخیره شد");await loadAll()}
 function renderLogs(){$("logs").innerHTML=D.logs.length?'<table><thead><tr><th>زمان</th><th>مدیر</th><th>جدول</th><th>عملیات</th><th>شناسه ردیف</th></tr></thead><tbody>'+D.logs.map(x=>'<tr><td>'+dt(x.at)+'</td><td><small dir="ltr">'+esc(x.actor||"—")+'</small></td><td>'+esc(x.tbl||"—")+'</td><td>'+esc(x.action||"—")+'</td><td>'+esc(x.row_id||"—")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">گزارشی نیست.</div>'}
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+b.dataset.tab))});
-(async()=>{let {data:{session}}=await db.auth.getSession();if(session&&await allowed())await enter(session.user)})();
+(async()=>{
+  if(!db){$("loginMsg").textContent="اتصال‌گیر Supabase بارگذاری نشد. اینترنت یا cdn.jsdelivr.net را بررسی کن.";return}
+  try{
+    const {data:{session},error}=await db.auth.getSession();
+    if(error)throw error;
+    if(session&&await allowed())await enter(session.user);
+  }catch(e){$("loginMsg").textContent="خطا در بررسی نشست قبلی: "+(e?.message||e)}
+})();
 </script></body></html>
