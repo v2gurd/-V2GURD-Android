@@ -29,6 +29,7 @@ import java.util.concurrent.Executors;
 import java.util.zip.GZIPInputStream;
 
 public class MainActivity extends Activity {
+    private static final android.os.Handler sleeper = new android.os.Handler(android.os.Looper.getMainLooper());
     private static final int VPN_REQUEST = 701;
     private WebView webView;
     private String pendingConfig = "";
@@ -61,6 +62,8 @@ public class MainActivity extends Activity {
         setContentView(webView);
         webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
         webView.loadUrl("file:///android_asset/index.html");
+        if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 55);
+        News.start(this);
     }
 
     private void startVpn(String config) {
@@ -259,6 +262,56 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void setBypass(String csv) {
             getSharedPreferences("v2", MODE_PRIVATE).edit().putStringSet("bypass", new java.util.HashSet<>(java.util.Arrays.asList(csv.split(",")))).apply();
+        }
+        @JavascriptInterface public void setIran(boolean on) { getSharedPreferences("v2", MODE_PRIVATE).edit().putBoolean("iran", on).apply(); }
+        @JavascriptInterface public void copy(String text) {
+            ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("V2GURD", text));
+        }
+        @JavascriptInterface public String qr(String text) {
+            try {
+                android.graphics.Bitmap b = new com.journeyapps.barcodescanner.BarcodeEncoder().encodeBitmap(text, com.google.zxing.BarcodeFormat.QR_CODE, 600, 600);
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out);
+                return "data:image/png;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP);
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public void speedTest() {
+            new Thread(() -> {
+                double mbps = -1;
+                String host = "speed.cloudflare.com";
+                try (java.net.Socket raw = new java.net.Socket("127.0.0.1", 10871)) {
+                    raw.setSoTimeout(15000);
+                    String auth = android.util.Base64.encodeToString(("v2:" + XrayConfigBuilder.INSTANCE.getTestPass()).getBytes(), android.util.Base64.NO_WRAP);
+                    raw.getOutputStream().write(("CONNECT " + host + ":443 HTTP/1.1\r\nHost: " + host + ":443\r\nProxy-Authorization: Basic " + auth + "\r\n\r\n").getBytes());
+                    StringBuilder head = new StringBuilder();
+                    int c;
+                    while (head.indexOf("\r\n\r\n") < 0 && (c = raw.getInputStream().read()) >= 0) head.append((char) c);
+                    if (!head.toString().contains(" 200")) throw new java.io.IOException("proxy");
+                    javax.net.ssl.SSLSocket tls = (javax.net.ssl.SSLSocket) ((javax.net.ssl.SSLSocketFactory) javax.net.ssl.SSLSocketFactory.getDefault()).createSocket(raw, host, 443, true);
+                    javax.net.ssl.SSLParameters params = tls.getSSLParameters();
+                    params.setEndpointIdentificationAlgorithm("HTTPS");
+                    tls.setSSLParameters(params);
+                    tls.getOutputStream().write(("GET /__down?bytes=5000000 HTTP/1.1\r\nHost: " + host + "\r\nConnection: close\r\n\r\n").getBytes());
+                    long start = System.nanoTime(), total = 0;
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = tls.getInputStream().read(buf)) > 0 && System.nanoTime() - start < 10_000_000_000L) total += n;
+                    if (total > 100000) mbps = total * 8 / 1e6 / ((System.nanoTime() - start) / 1e9);
+                } catch (Exception ignored) { }
+                final double result = mbps;
+                webView.post(() -> webView.evaluateJavascript("speedResult(" + result + ")", null));
+            }).start();
+        }
+        @JavascriptInterface public void sleepTimer(int minutes) {
+            runOnUiThread(() -> {
+                sleeper.removeCallbacksAndMessages(null);
+                if (minutes > 0) sleeper.postDelayed(() -> getApplicationContext().startService(
+                        new Intent(getApplicationContext(), XrayVpnService.class).setAction(XrayVpnService.ACTION_STOP)), minutes * 60000L);
+            });
+        }
+        @JavascriptInterface public String news() { return News.cached(MainActivity.this); }
+        @JavascriptInterface public void openLink(String url) {
+            if (url.startsWith("https://")) runOnUiThread(() -> startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))));
         }
         @JavascriptInterface public void openSite() {
             runOnUiThread(() -> startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://v2gurd.ir"))));

@@ -8,7 +8,9 @@ import java.net.URLDecoder
 
 /** The only place that produces Xray JSON. It emits no routing or geodata rules. */
 object XrayConfigBuilder {
-    fun build(link: String): String {
+    val testPass: String = java.util.UUID.randomUUID().toString()
+
+    fun build(link: String, iranDirect: Boolean = false): String {
         val raw = link.trim().substringBefore('#')
         val outbound = when {
             raw.startsWith("vless://") -> vless(raw)
@@ -27,6 +29,16 @@ object XrayConfigBuilder {
             .put("dns", JSONObject().put("servers", JSONArray().put("1.1.1.1").put("8.8.8.8")))
             .put("inbounds", JSONArray().put(tun))
             .put("outbounds", JSONArray().put(outbound))
+            .also { root ->
+                // Password-protected local proxy, used only by the in-app speed test.
+                root.getJSONArray("inbounds").put(JSONObject().put("tag", "speed").put("listen", "127.0.0.1").put("port", 10871).put("protocol", "http")
+                    .put("settings", JSONObject().put("accounts", JSONArray().put(JSONObject().put("user", "v2").put("pass", testPass)))))
+                if (iranDirect) {
+                    root.getJSONArray("outbounds").put(JSONObject().put("protocol", "freedom").put("tag", "direct"))
+                    root.put("routing", JSONObject().put("rules", JSONArray().put(JSONObject().put("type", "field")
+                        .put("domain", JSONArray().put("domain:ir")).put("outboundTag", "direct"))))
+                }
+            }
             .toString()
     }
 

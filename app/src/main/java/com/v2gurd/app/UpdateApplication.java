@@ -40,7 +40,7 @@ public class UpdateApplication extends Application implements Application.Activi
         if (activity instanceof UpdateActivity) return;
         foreground = activity;
         long last = getSharedPreferences("updater", MODE_PRIVATE).getLong("last_check", 0L);
-        if (System.currentTimeMillis() - last > 6L * 60L * 60L * 1000L) checkForUpdate();
+        if (System.currentTimeMillis() - last > 10L * 60L * 1000L) checkForUpdate();
         else showPendingIfPossible();
     }
 

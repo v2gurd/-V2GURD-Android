@@ -144,7 +144,7 @@ const fr=card('بعداً فعال');if(fr){const b=document.createElement('b');
 </style><script>
 (function(){
 const anchor=document.getElementById('vpnConnect');
-anchor.insertAdjacentHTML('beforebegin','<div id="slide" class="snap"><div id="fill"></div><span id="hint"></span><button id="knob" aria-label="اتصال یا قطع">⏻</button></div>');
+anchor.insertAdjacentHTML('beforebegin','<div id="slide" class="snap"><div id="fill"></div><span id="hint"></span><button id="knob" aria-label="اتصال یا قطع"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1010 0"/></svg></button></div>');
 const $=i=>document.getElementById(i),box=$('slide'),knob=$('knob');let start=null,x=0;
 const max=()=>box.clientWidth-68;
 const isOn=()=>['متصل','در حال راه‌اندازی','در حال بررسی اتصال','سرور پاسخ نمی‌دهد'].includes($('vpnState').textContent.trim());
@@ -217,5 +217,150 @@ $('addOne').onclick=()=>{if(add($('one').value))$('one').value=''};
 window.qrResult=t=>{if(t.startsWith('https://')){$('subscriptionUrl').value=t;loadSubscription()}else add(t)};
 const cl=[...document.querySelectorAll('#settings .card')].find(c=>c.textContent.includes('لینک اشتراک ذخیره‌شده'));if(cl)cl.style.display='none';
 rebuild();
+})();
+</script><style id="warm">
+body{--bg:#fff6f0;--card:#ffffffd9;--tx:#3b2b45;--mu:#8a7a93;--ln:#f4e1dc;--ac:#ff6b81}
+body.dark{--bg:#1d1726;--card:#2a2236d9;--tx:#fbeff5;--mu:#b4a3bd;--ln:#40334d;--ac:#ff7d92}
+.blob{position:fixed;width:280px;height:280px;border-radius:50%;filter:blur(60px);opacity:.35;z-index:-1;pointer-events:none;animation:roam 14s ease-in-out infinite alternate}
+@keyframes roam{to{transform:translate(70px,90px) scale(1.25)}}
+.card{border-radius:28px!important;box-shadow:0 12px 30px #ff6b8118!important}
+.btn:not(.secondary):not(.ghost){background:linear-gradient(135deg,#ff8a65,#ff5c8a)!important}
+.btn{border-radius:22px!important;transition:transform .35s cubic-bezier(.3,1.8,.5,1)!important}
+button:active{transform:scale(.93)}
+#knob:active{transform:none}
+#knob{background:linear-gradient(135deg,#ff8a65,#ff5c8a)}#slide.on #knob{background:linear-gradient(135deg,#34d399,#14b8a6)}
+.page.active>*{animation:rise .55s cubic-bezier(.2,.9,.3,1.2) backwards}
+.page.active>:nth-child(2){animation-delay:.08s}.page.active>:nth-child(3){animation-delay:.16s}.page.active>:nth-child(4){animation-delay:.24s}.page.active>:nth-child(n+5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}}
+.art{display:block;text-align:center;font-size:72px;line-height:100px;height:100px;animation:bob 4s ease-in-out infinite}
+.art img{height:100px;max-width:100%;object-fit:contain}
+@keyframes bob{50%{transform:translateY(-9px) rotate(3deg)}}
+.hi{text-align:center;margin:0 0 14px}.hi b{font-size:20px;display:block}#connect .art{height:76px;line-height:76px;font-size:54px}#connect .art img{height:76px}#connect .orb{margin:12px auto!important}
+nav{border-radius:30px!important}nav button{transition:transform .3s,color .3s}nav button.on{transform:translateY(-4px) scale(1.12)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><script>
+(function(){
+[['#ff8a65','-60px','-40px'],['#a78bfa','55vw','35vh'],['#5eead4','-40px','70vh']].forEach(([c,l,t])=>{const b=document.createElement('i');b.className='blob';b.style.cssText='background:'+c+';left:'+l+';top:'+t;document.body.prepend(b)});
+const IC={"home": "<path d=\"M48 10l30 11v22c0 21-13 35-30 43C31 78 18 64 18 43V21z\"/><rect x=\"36\" y=\"44\" width=\"24\" height=\"20\" rx=\"5\" fill=\"#fff\"/><path d=\"M41 44v-6a7 7 0 0114 0v6\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\"/>", "on": "<path d=\"M48 8c17 12 20 34 12 56H36C28 42 31 20 48 8zM36 48L22 64v12l16-10zM60 48l14 16v12L58 66z\"/><circle cx=\"48\" cy=\"34\" r=\"8\" fill=\"#fff\"/><path d=\"M41 70h14l-7 18z\" fill=\"#ffb14a\"/>", "servers": "<circle cx=\"48\" cy=\"48\" r=\"36\"/><g stroke=\"#fff\" stroke-width=\"4\" fill=\"none\"><ellipse cx=\"48\" cy=\"48\" rx=\"16\" ry=\"36\"/><path d=\"M13 48h70M20 28h56M20 68h56\"/></g>", "service": "<rect x=\"16\" y=\"38\" width=\"64\" height=\"46\" rx=\"8\"/><rect x=\"11\" y=\"28\" width=\"74\" height=\"18\" rx=\"6\"/><path d=\"M44 28h8v56h-8z\" fill=\"#fff\"/><path d=\"M48 27C36 4 16 17 34 27zm0 0C60 4 80 17 62 27z\"/>", "support": "<path d=\"M18 54v-8a30 30 0 0160 0v8\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"9\"/><rect x=\"11\" y=\"46\" width=\"21\" height=\"30\" rx=\"10\"/><rect x=\"64\" y=\"46\" width=\"21\" height=\"30\" rx=\"10\"/><path d=\"M74 72c0 10-10 13-22 13\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"6\" stroke-linecap=\"round\"/>", "settings": "<circle cx=\"48\" cy=\"48\" r=\"23\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"16\"/><circle cx=\"48\" cy=\"48\" r=\"35\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"11\" stroke-dasharray=\"13 14.5\"/>"};let gn=0;const svg=k=>{const id='grad'+(++gn);return '<svg viewBox="0 0 96 96" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="96" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#ff8a65"/><stop offset="1" stop-color="#ff5c8a"/></linearGradient></defs><g fill="url(#'+id+')">'+IC[k].split('url(#g)').join('url(#'+id+')')+'</g></svg>'};
+function art(file,key){const d=document.createElement('div');d.className='art';d.innerHTML=svg(key);const i=new Image();i.alt='';i.onload=()=>d.replaceChildren(i);i.src=file;return d}
+const h=new Date().getHours(),hi=document.createElement('div');hi.className='hi';hi.innerHTML='<b></b><small></small>';
+hi.firstChild.textContent=(h<5?'شب بخیر':h<12?'صبح بخیر':h<18?'روز بخیر':'عصر بخیر')+' رفیق';
+const home=art('art-home.png','home');document.getElementById('connect').prepend(hi,home);
+['servers','service','support','settings'].forEach(id=>document.querySelector('#'+id+' .ptitle').after(art('art-'+id+'.png',id)));
+let was=null;setInterval(()=>{const on=document.getElementById('vpnState').textContent.trim()==='متصل';if(on===was)return;was=on;
+home.innerHTML=svg(on?'on':'home');
+const i=new Image();i.onload=()=>home.replaceChildren(i);i.src=on?'art-on.png':'art-home.png';
+hi.lastChild.textContent=on?'وصل شدی، خوش بگذره!':'آماده‌ای؟ دایره را بکش تا وصل شویم'},300);
+})();
+</script><script>
+(function(){
+const $=i=>document.getElementById(i),N=window.V2GURD,get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const state=()=>$('vpnState').textContent.trim();
+const opt=get('v2_opt',{auto:false,fail:false,iran:false});
+const box=document.createElement('div');box.className='card';$('settings').querySelector('.ptitle').nextElementSibling.after(box);
+[['auto','اتصال خودکار هنگام باز شدن'],['fail','تعویض خودکار سرور هنگام قطعی'],['iran','سایت‌های ‎.ir بدون VPN']].forEach(([k,t])=>{const l=document.createElement('label'),c=document.createElement('input');l.style.cssText='display:flex;justify-content:space-between;padding:10px 0';c.type='checkbox';c.checked=opt[k];
+c.onchange=()=>{opt[k]=c.checked;set('v2_opt',opt);if(k==='iran'){N&&N.setIran(c.checked);toast('از اتصال بعدی اعمال می‌شود')}};l.append(t,c);box.append(l)});
+N&&N.setIran&&N.setIran(opt.iran);
+if(opt.auto)setTimeout(()=>{if(servers.length&&state()!=='متصل')connectSelected()},2000);
+
+let was='',tried=new Set();setInterval(()=>{const t=state();if(t===was)return;was=t;if(t==='متصل'){tried.clear();return}
+if(!opt.fail||!['سرور پاسخ نمی‌دهد','اتصال ناموفق'].includes(t)||tried.size>=3)return;tried.add(selected);
+let b=-1;servers.forEach((s,i)=>{const p=parseFloat(s.ping);if(!tried.has(i)&&p>0&&(b<0||p<parseFloat(servers[b].ping)))b=i});if(b<0)return;
+toast('سرور عوض شد');disconnectNativeVpn();setTimeout(()=>{selectServer(b);connectSelected()},1200)},500);
+
+let fav=get('v2_fav',[]),q='';const list=$('serverList');
+list.insertAdjacentHTML('beforebegin','<input class="field" id="find" placeholder="جست‌وجوی سرور" style="width:100%;box-sizing:border-box">');
+function share(s){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99;background:#000a;display:grid;place-content:center;gap:10px;padding:30px;text-align:center';
+const src=N&&N.qr?N.qr(s.uri):'';if(src){const i=new Image();i.src=src;i.style.cssText='width:240px;border-radius:16px';o.append(i)}
+const b=document.createElement('button');b.className='btn';b.textContent='کپی کانفیگ';b.onclick=e=>{e.stopPropagation();N&&N.copy&&N.copy(s.uri);toast('کپی شد')};o.append(b);o.onclick=()=>o.remove();document.body.append(o)}
+function deco(){const rows=[...list.querySelectorAll('.server')];rows.forEach((r,i)=>{const s=servers[i];if(!s)return;r.style.display=s.name.toLowerCase().includes(q)?'':'none';
+if(r.dataset.d)return;r.dataset.d=1;const on=fav.includes(s.uri);[[on?'★':'☆',()=>{fav=on?fav.filter(u=>u!==s.uri):[...fav,s.uri];set('v2_fav',fav);renderServers();deco()}],['⤴',()=>share(s)]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;r.append(b)})});
+rows.filter((r,i)=>servers[i]&&fav.includes(servers[i].uri)).reverse().forEach(r=>list.prepend(r))}
+const draw=window.renderServers;window.renderServers=function(){draw();deco()};$('find').oninput=e=>{q=e.target.value.toLowerCase();renderServers()};renderServers();
+
+const conn=document.querySelector('#connect .connection');
+conn.insertAdjacentHTML('beforeend','<button class="btn ghost" id="speed">تست سرعت</button>');
+$('speed').onclick=()=>{if(!N||!N.speedTest||state()!=='متصل'){toast('اول وصل شوید');return}$('speed').disabled=true;$('speed').textContent='در حال تست...';N.speedTest()};
+window.speedResult=v=>{$('speed').disabled=false;$('speed').textContent=v<0?'تست ناموفق، دوباره بزنید':'سرعت دانلود: '+fa(v.toFixed(1))+' مگابیت'};
+
+$('service').insertAdjacentHTML('beforeend','<div class="card"><b>مصرف ۷ روز اخیر</b><div id="chart" style="display:flex;gap:6px;align-items:flex-end;height:130px;margin-top:12px"></div></div>');
+const day=d=>new Date(Date.now()-d*864e5).toDateString();
+function usage(){const u=get('v2_use',{d:{},last:null});if(N){const [r,t]=N.stats().split(',').map(Number),now=r+t;if(u.last!==null){const k=day(0);u.d[k]=(u.d[k]||0)+(now>=u.last?now-u.last:now)}u.last=now;set('v2_use',u)}
+const v=[6,5,4,3,2,1,0].map(i=>[i,u.d[day(i)]||0]),max=Math.max(1,...v.map(x=>x[1]));$('chart').innerHTML=v.map(([i,b])=>'<div style="flex:1;text-align:center;font-size:10px"><div style="height:'+Math.max(3,b/max*100)+'px;border-radius:8px;background:var(--ac)"></div>'+new Date(Date.now()-i*864e5).toLocaleDateString('fa-IR',{weekday:'narrow'})+'<br>'+fa(Math.round(b/1048576))+'</div>').join('')}
+usage();setInterval(usage,5000);
+})();
+</script><script>
+(function(){
+const $=i=>document.getElementById(i),N=window.V2GURD,get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const card=(page,title)=>{const c=el('div','card');c.append(el('b','',title));$(page).append(c);return c};
+const btn=(box,t,f)=>{const b=el('button','btn secondary',t);b.onclick=f;box.append(b);return b};
+const state=()=>$('vpnState').textContent.trim();
+const p=get('v2_pref',{color:'',big:false,simple:false,hide:false,sort:false,limit:0});const keep=()=>set('v2_pref',p);
+function look(){p.color?document.body.style.setProperty('--ac',p.color):document.body.style.removeProperty('--ac');document.body.style.zoom=p.big?1.15:1;
+['.connection .stateLabel','#speed','#best','#live'].forEach(q=>document.querySelectorAll(q).forEach(e=>e.style.display=p.simple?'none':''))}
+
+const a=card('settings','ظاهر');['#ff6b81','#2563eb','#10b981','#8b5cf6','#f59e0b'].forEach(c=>{const b=el('button');b.style.cssText='width:36px;height:36px;border-radius:50%;border:0;margin:10px 4px;background:'+c;b.onclick=()=>{p.color=c;keep();look()};a.append(b)});
+const check=(box,k,t,f)=>{const l=el('label'),c=el('input');l.style.cssText='display:flex;justify-content:space-between;padding:10px 0';c.type='checkbox';c.checked=p[k];c.onchange=()=>{p[k]=c.checked;keep();f()};l.append(t,c);box.append(l)};
+check(a,'big','متن بزرگ',look);check(a,'simple','حالت ساده',look);
+
+const t=card('connect','تایمر قطع خودکار');[[30,'۳۰ دقیقه'],[60,'۱ ساعت'],[120,'۲ ساعت'],[0,'لغو']].forEach(([m,x])=>btn(t,x,()=>{if(!N||!N.sleepTimer)return;N.sleepTimer(m);toast(m?'قطع خودکار تنظیم شد':'تایمر لغو شد')}));
+
+const names=get('v2_names',{}),draw=window.renderServers;
+window.renderServers=function(){servers.forEach(s=>{if(names[s.uri])s.name=names[s.uri]});draw();
+const rows=[...$('serverList').querySelectorAll('.server')],ms=i=>parseFloat(servers[i].ping)||1e9;
+rows.forEach((r,i)=>{if(!servers[i])return;const b=el('button','','✎');b.onclick=()=>{const v=el('input','field');v.value=servers[i].name;v.onchange=()=>{names[servers[i].uri]=v.value.trim();set('v2_names',names);renderServers()};r.append(v);v.focus()};r.append(b);
+if(p.hide&&/ناموفق|خطا|timeout/i.test(servers[i].ping))r.style.display='none'});
+if(p.sort)rows.map((r,i)=>[r,i]).filter(x=>servers[x[1]]).sort((x,y)=>ms(x[1])-ms(y[1])).forEach(x=>$('serverList').append(x[0]))};
+const o=card('servers','فهرست');check(o,'sort','مرتب‌سازی بر اساس پینگ',renderServers);check(o,'hide','پنهان کردن سرورهای خراب',renderServers);
+btn(o,'پشتیبان‌گیری (کپی)',()=>{if(N&&N.copy){N.copy(localStorage.getItem('v2_store')||'');toast('کپی شد؛ جای امن نگه دارید')}});
+const r=el('textarea','field');r.placeholder='متن پشتیبان را اینجا بچسبانید';r.style.cssText='width:100%;box-sizing:border-box';o.append(r);
+btn(o,'بازیابی',()=>{try{const d=JSON.parse(r.value);if(!Array.isArray(d.subs)||!Array.isArray(d.manual))throw 0;set('v2_store',d);location.reload()}catch(e){toast('متن پشتیبان درست نیست')}});
+
+const h=card('service','تاریخچه و مدال'),log=el('p'),med=el('p');h.append(med,log);
+let hist=get('v2_hist',[]),start=0,warned='';
+function show(){log.textContent=hist.slice(-5).reverse().map(x=>new Date(x[0]).toLocaleDateString('fa-IR')+'، '+fa(x[1])+' دقیقه').join(' | ')||'هنوز اتصالی ثبت نشده';
+const n=new Set(hist.map(x=>new Date(x[0]).toDateString())).size;med.textContent=n>=30?'مدال طلا: ۳۰ روز همراه ما':n>=7?'مدال نقره: ۷ روز همراه ما':n?'مدال برنز: اولین اتصال':''}
+const lim=el('input','field');lim.type='number';lim.placeholder='سقف مصرف روزانه (مگابایت)';lim.value=p.limit||'';lim.onchange=()=>{p.limit=+lim.value;keep()};h.append(lim);
+setInterval(()=>{const on=state()==='متصل';if(on&&!start){start=Date.now();navigator.vibrate&&navigator.vibrate([30,60,30])}if(!on&&start){hist=[...hist,[start,Math.round((Date.now()-start)/6e4)]].slice(-100);set('v2_hist',hist);start=0;show()}
+const d=new Date().toDateString(),used=(get('v2_use',{d:{}}).d[d]||0)/1048576;if(p.limit&&used>p.limit&&warned!==d){warned=d;toast('از سقف مصرف امروز گذشتید')}},1000);show();
+
+const off=el('p','','اینترنت گوشی قطع است؛ مشکل از VPN نیست.');off.style.textAlign='center';$('connect').prepend(off);const net=()=>off.style.display=navigator.onLine?'none':'block';addEventListener('online',net);addEventListener('offline',net);net();
+const tips=['اگر وصل نشد، «اتصال به بهترین سرور» را بزنید.','سرورهای محبوب را ستاره‌دار کنید.','از سرورهایتان پشتیبان بگیرید.'];$('connect').append(el('p','',tips[new Date().getDate()%tips.length]));
+
+const f=card('support','سؤالات متداول');[['وصل نمی‌شوم','اینترنت گوشی را چک کنید، سرورها را به‌روزرسانی کنید و سرور دیگری امتحان کنید.'],['سرعت کم است','با «اتصال به بهترین سرور» سرور عوض کنید.'],['برنامه‌ی بانکی باز نمی‌شود','در تنظیمات آن را در برنامه‌های بدون VPN انتخاب کنید.'],['آیفون و ویندوز','لینک اشتراک را در V2Box (آیفون) یا v2rayN (ویندوز) وارد کنید.']].forEach(([q,x])=>{const d=el('details');d.style.padding='8px 0';d.append(el('summary','',q),el('p','',x));f.append(d)});
+const inv=card('support','دعوت دوستان'),link='https://github.com/v2gurd/-V2GURD-Android/releases/latest';
+btn(inv,'نمایش QR دانلود',()=>{const src=N&&N.qr&&N.qr(link);if(!src)return;const i=new Image();i.src=src;i.style.width='100%';inv.append(i)});btn(inv,'کپی لینک دانلود',()=>{N&&N.copy&&N.copy(link);toast('کپی شد')});
+
+if(!get('v2_seen',0)){const w=el('div','card');w.style.cssText='position:fixed;inset:auto 16px 100px;z-index:50';w.append(el('b','','خوش آمدی رفیق'),el('p','','۱. در «سرورها» لینک اشتراک را اضافه کن. ۲. برگرد و دایره را بکش.'));btn(w,'فهمیدم',()=>{set('v2_seen',1);w.remove()});document.body.append(w)}
+look();renderServers();
+})();
+</script><script>
+(function(){const N=window.V2GURD;if(!N)return;const box=document.createElement('div');document.getElementById('connect').prepend(box);let last='';
+function draw(){const t=N.news();if(t===last)return;last=t;box.textContent='';JSON.parse(t).slice(0,3).forEach(m=>{const c=document.createElement('div');c.className='card';
+const h=document.createElement('b'),p=document.createElement('p');h.textContent=m.title;p.textContent=m.body||'';c.append(h,p);
+if(m.link){const a=document.createElement('button');a.className='btn';a.textContent='مشاهده';a.onclick=()=>N.openLink(m.link);c.append(a)}box.append(c)})}
+draw();setInterval(draw,5000)})();
+</script><script>
+(function(){
+const B='https://psvesfkxtmlnjyhphsfs.supabase.co',K='sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H',$=i=>document.getElementById(i),N=window.V2GURD;
+let dev=localStorage.getItem('v2_dev');if(!dev){dev=crypto.randomUUID();localStorage.setItem('v2_dev',dev)}
+const api=async(path,data)=>{const r=await fetch(B+'/rest/v1/'+path,{method:data?'POST':'GET',headers:{apikey:K,'Content-Type':'application/json'},body:data&&JSON.stringify(data)});if(!r.ok)throw 0;const t=await r.text();return t?JSON.parse(t):null};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const card=(page,title)=>{const c=el('div','card');c.append(el('b','',title));$(page).append(c);return c};
+const input=(box,hint)=>{const i=el('input','field');i.placeholder=hint;i.style.cssText='width:100%;box-sizing:border-box;margin:8px 0';box.append(i);return i};
+api('rpc/v2g_ping',{p_device:dev,p_version:N&&N.appVersion?N.appVersion():''}).catch(()=>{});
+
+const pl=card('service','پلن‌ها');api('v2g_plans?select=*&order=id').then(a=>a.forEach(x=>pl.append(el('p','',[x.title,x.price,x.note].filter(Boolean).join(' · '))))).catch(()=>pl.append(el('p','','فعلاً در دسترس نیست')));
+
+const g=card('service','کد هدیه'),code=input(g,'کد را وارد کنید'),out=el('p');out.style.userSelect='text';
+const gb=el('button','btn','ثبت کد');gb.onclick=()=>api('rpc/v2g_redeem',{p_device:dev,p_code:code.value}).then(x=>out.textContent=x||'کد معتبر نیست').catch(()=>out.textContent='ارتباط برقرار نشد');g.append(gb,out);
+
+const c=card('support','گفتگو با پشتیبانی'),log=el('div');log.style.cssText='max-height:240px;overflow:auto';c.append(log);const msg=input(c,'پیام شما');
+const load=()=>api('rpc/v2g_my_chat',{p_device:dev}).then(a=>{log.textContent='';a.reverse().forEach(m=>log.append(el('p','',(m.from_admin?'پشتیبانی: ':'شما: ')+m.body)));log.scrollTop=1e6}).catch(()=>{});
+const send=t=>api('rpc/v2g_send',{p_device:dev,p_body:t.slice(0,1000)}).then(load).then(()=>true).catch(()=>{toast('ارسال نشد');return false});
+const sb=el('button','btn','ارسال');sb.onclick=async()=>{if(msg.value.trim()&&await send(msg.value.trim()))msg.value=''};c.append(sb);
+const rb=el('button','btn secondary','گزارش خرابی سرور انتخاب‌شده');rb.onclick=async()=>{if(servers[selected]&&await send('گزارش خرابی: '+servers[selected].name))toast('گزارش ارسال شد')};c.append(rb);
+load();setInterval(()=>{if($('support').classList.contains('active'))load()},15000);
 })();
 </script></body></html>

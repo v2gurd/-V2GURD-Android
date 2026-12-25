@@ -60,7 +60,7 @@ class XrayVpnService : VpnService() {
     }
 
     private fun startTunnel(link: String, run: Int) {
-        val config = XrayConfigBuilder.build(link)
+        val config = XrayConfigBuilder.build(link, getSharedPreferences("v2", MODE_PRIVATE).getBoolean("iran", false))
         val assetDir = File(filesDir, "xray-assets").apply { mkdirs() }
         Seq.setContext(applicationContext)
         Libv2ray.initCoreEnv(
