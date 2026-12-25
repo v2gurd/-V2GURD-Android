@@ -4,134 +4,59 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Application;
 import android.content.Intent;
-import android.content.pm.PackageInfo;
+import android.net.ConnectivityManager;
+import android.net.Network;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class UpdateApplication extends Application implements Application.ActivityLifecycleCallbacks {
-    private static final String RELEASE_API = "https://api.github.com/repos/v2gurd/-V2GURD-Android/releases/latest";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private Activity foreground;
-    private boolean checking = false;
-    private boolean dialogShowing = false;
-    private String pendingVersion;
-    private String pendingUrl;
+    private AlertDialog dialog;
+    private long dismissed;
 
     @Override public void onCreate() {
         super.onCreate();
         registerActivityLifecycleCallbacks(this);
+        Updates.subscribe();
+        getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+            @Override public void onAvailable(Network n) { refresh(); }
+        });
     }
 
     @Override public void onActivityResumed(Activity activity) {
         if (activity instanceof UpdateActivity) return;
         foreground = activity;
-        long last = getSharedPreferences("updater", MODE_PRIVATE).getLong("last_check", 0L);
-        if (System.currentTimeMillis() - last > 10L * 60L * 1000L) checkForUpdate();
-        else showPendingIfPossible();
+        show();
+        refresh();
     }
 
-    private void checkForUpdate() {
-        if (checking) return;
-        checking = true;
-        getSharedPreferences("updater", MODE_PRIVATE).edit().putLong("last_check", System.currentTimeMillis()).apply();
-        executor.execute(() -> {
-            HttpURLConnection c = null;
-            try {
-                c = (HttpURLConnection) new URL(RELEASE_API).openConnection();
-                c.setConnectTimeout(12000);
-                c.setReadTimeout(15000);
-                c.setRequestProperty("Accept", "application/vnd.github+json");
-                c.setRequestProperty("User-Agent", "V2GURD-Android-Updater");
-                int code = c.getResponseCode();
-                if (code != 200) throw new IllegalStateException("GitHub HTTP " + code);
-                StringBuilder body = new StringBuilder();
-                try (InputStream in = c.getInputStream(); BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-                    String line;
-                    while ((line = reader.readLine()) != null) body.append(line);
-                }
-                JSONObject release = new JSONObject(body.toString());
-                if (release.optBoolean("draft", false) || release.optBoolean("prerelease", false)) return;
-                String tag = release.optString("tag_name", "").replaceFirst("^[vV]", "");
-                String url = findApk(release.optJSONArray("assets"));
-                String current = getCurrentVersion();
-                if (!tag.isEmpty() && !url.isEmpty() && compareVersions(tag, current) > 0) {
-                    pendingVersion = tag;
-                    pendingUrl = url;
-                    main.post(this::showPendingIfPossible);
-                }
-            } catch (Exception ignored) {
-                // Update checks are non-blocking; VPN use must continue if GitHub is unavailable.
-            } finally {
-                if (c != null) c.disconnect();
-                checking = false;
-            }
-        });
+    private void refresh() {
+        executor.execute(() -> { Updates.check(this); main.post(this::show); });
     }
 
-    private String findApk(JSONArray assets) {
-        if (assets == null) return "";
-        for (int i = 0; i < assets.length(); i++) {
-            JSONObject asset = assets.optJSONObject(i);
-            if (asset != null && "V2GURD.apk".equalsIgnoreCase(asset.optString("name")))
-                return asset.optString("browser_download_url", "");
-        }
-        return "";
-    }
-
-    private String getCurrentVersion() {
-        try {
-            PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0);
-            return p.versionName == null ? "0" : p.versionName;
-        } catch (Exception e) { return "0"; }
-    }
-
-    private int compareVersions(String a, String b) {
-        String[] x = a.split("[.-]");
-        String[] y = b.split("[.-]");
-        for (int i = 0; i < Math.max(x.length, y.length); i++) {
-            int xi = i < x.length ? number(x[i]) : 0;
-            int yi = i < y.length ? number(y[i]) : 0;
-            if (xi != yi) return Integer.compare(xi, yi);
-        }
-        return 0;
-    }
-
-    private int number(String value) {
-        try { return Integer.parseInt(value.replaceAll("[^0-9].*$", "")); }
-        catch (Exception e) { return 0; }
-    }
-
-    private void showPendingIfPossible() {
-        if (foreground == null || foreground.isFinishing() || dialogShowing || pendingUrl == null) return;
-        dialogShowing = true;
-        new AlertDialog.Builder(foreground)
+    private void show() {
+        if (foreground == null || foreground.isFinishing() || (dialog != null && dialog.isShowing())) return;
+        JSONObject j = Updates.pending(this);
+        if (j == null) return;
+        boolean force = Updates.forced(this, j);
+        long code = j.optLong("versionCode");
+        if (!force && code == dismissed) return;
+        Activity a = foreground;
+        AlertDialog.Builder d = new AlertDialog.Builder(a)
             .setTitle("نسخه جدید V2GURD آماده است")
-            .setMessage("نسخه " + pendingVersion + " منتشر شده است. می‌خواهی همین حالا داخل برنامه دانلود و نصبش کنی؟")
-            .setCancelable(true)
-            .setNegativeButton("بعداً", (d, w) -> { dialogShowing = false; })
-            .setPositiveButton("دانلود و به‌روزرسانی", (d, w) -> {
-                dialogShowing = false;
-                Intent i = new Intent(foreground, UpdateActivity.class);
-                i.putExtra(UpdateActivity.EXTRA_URL, pendingUrl);
-                i.putExtra(UpdateActivity.EXTRA_VERSION, pendingVersion);
-                foreground.startActivity(i);
-            })
-            .setOnCancelListener(d -> dialogShowing = false)
-            .show();
+            .setMessage(j.optString("message") + "\n\nنسخه " + j.optString("versionName") + "\n" + j.optString("notes"))
+            .setCancelable(false)
+            .setPositiveButton("دانلود و به‌روزرسانی", (x, w) -> a.startActivity(Updates.intent(a, j)));
+        if (!force) d.setNegativeButton("بعداً", (x, w) -> dismissed = code);
+        dialog = d.show();
     }
 
     @Override public void onActivityCreated(Activity a, Bundle b) {}

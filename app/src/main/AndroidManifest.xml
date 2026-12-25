@@ -53,5 +53,8 @@
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
         </service>
         <service android:name=".NewsJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
+        <service android:name=".PushService" android:exported="false">
+            <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
+        </service>
     </application>
 </manifest>

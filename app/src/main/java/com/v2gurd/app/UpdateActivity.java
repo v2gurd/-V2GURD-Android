@@ -92,8 +92,25 @@ public class UpdateActivity extends Activity {
         }, "V2GURD-Updater-Download").start();
     }
 
+    @SuppressWarnings("deprecation")
+    private boolean sameSigner(java.io.File file) {
+        try {
+            android.content.pm.PackageManager pm = getPackageManager();
+            int flag = android.content.pm.PackageManager.GET_SIGNATURES;
+            android.content.pm.PackageInfo apk = pm.getPackageArchiveInfo(file.getPath(), flag);
+            return apk != null && getPackageName().equals(apk.packageName)
+                && java.util.Arrays.equals(apk.signatures, pm.getPackageInfo(getPackageName(), flag).signatures);
+        } catch (Exception e) { return false; }
+    }
+
     private void installOrRequestPermission() {
         if (!downloaded || apkFile == null) return;
+        if (!sameSigner(apkFile)) {
+            apkFile.delete();
+            downloaded = false;
+            android.widget.Toast.makeText(this, "امضای فایل معتبر نیست؛ نصب لغو شد", android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
         if (android.os.Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
             status.setText("برای نصب آپدیت، اجازه نصب از این برنامه را فعال کن و به برنامه برگرد.");
             waitingForInstallPermission = true;

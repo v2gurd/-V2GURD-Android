@@ -53,7 +53,7 @@ object News {
 
 class NewsJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
-        thread { News.check(applicationContext); jobFinished(params, false) }
+        thread { News.check(applicationContext); Updates.check(applicationContext); jobFinished(params, false) }
         return true
     }
     override fun onStopJob(params: JobParameters) = true
