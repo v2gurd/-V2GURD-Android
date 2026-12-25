@@ -42,28 +42,27 @@ object XrayConfigBuilder {
     private fun vless(link: String): JSONObject {
         val u = URI(link)
         val q = query(u.rawQuery)
-        val user = JSONObject().put("id", u.userInfo ?: error("شناسه VLESS وجود ندارد"))
-            .put("encryption", q.value("encryption") ?: "none")
-        q.value("flow")?.let { user.put("flow", it) }
         val host = u.host ?: error("آدرس سرور VLESS نامعتبر است")
-        val node = server(host, u.port).put("users", JSONArray().put(user))
-        return outbound("vless", JSONObject().put("vnext", JSONArray().put(node)))
+        val settings = server(host, u.port)
+            .put("id", u.userInfo ?: error("شناسه VLESS وجود ندارد"))
+            .put("encryption", q.value("encryption") ?: "none")
+        q.value("flow")?.let { settings.put("flow", it) }
+        return outbound("vless", settings)
             .put("streamSettings", stream(q, host, "none"))
     }
 
     private fun vmess(link: String): JSONObject {
         val data = JSONObject(decode(link.removePrefix("vmess://")))
         val host = data.optString("add")
-        val user = JSONObject().put("id", data.getString("id"))
+        val settings = server(host, data.optInt("port", 443)).put("id", data.getString("id"))
             .put("security", data.optString("scy").ifBlank { "auto" })
-        val node = server(host, data.optInt("port", 443)).put("users", JSONArray().put(user))
         val network = data.optString("net").ifBlank { "tcp" }
         val q = mutableMapOf("type" to network, "security" to data.optString("tls"))
         for (key in listOf("host", "path", "sni", "alpn", "fp")) q[key] = data.optString(key)
         if (network == "tcp") q["headerType"] = data.optString("type")
         else q["mode"] = data.optString("type")
         if (network == "grpc") q["serviceName"] = data.optString("path")
-        return outbound("vmess", JSONObject().put("vnext", JSONArray().put(node)))
+        return outbound("vmess", settings)
             .put("streamSettings", stream(q, host, "none"))
     }
 
@@ -73,7 +72,7 @@ object XrayConfigBuilder {
         val host = u.host ?: error("آدرس سرور Trojan نامعتبر است")
         val node = server(host, u.port).put("password", u.userInfo ?: error("رمز Trojan وجود ندارد"))
         // Trojan uses TLS unless the link explicitly says otherwise.
-        return outbound("trojan", JSONObject().put("servers", JSONArray().put(node)))
+        return outbound("trojan", node)
             .put("streamSettings", stream(q, host, "tls"))
     }
 
@@ -91,7 +90,7 @@ object XrayConfigBuilder {
             endpoint.substringAfterLast(':').toIntOrNull() ?: 0)
             .put("method", auth.substringBefore(':'))
             .put("password", auth.substringAfter(':'))
-        return outbound("shadowsocks", JSONObject().put("servers", JSONArray().put(node)))
+        return outbound("shadowsocks", node)
     }
 
     private fun stream(q: Map<String, String>, address: String, defaultSecurity: String): JSONObject {
