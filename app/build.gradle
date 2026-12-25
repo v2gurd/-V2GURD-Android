@@ -13,8 +13,8 @@ android {
         applicationId 'com.v2gurd.app'
         minSdk 24
         targetSdk 35
-        versionCode((findProperty('appVersionCode') ?: '4').toInteger())
-        versionName(findProperty('appVersionName') ?: '1.2.1')
+        versionCode((findProperty('appVersionCode') ?: '6').toInteger())
+        versionName(findProperty('appVersionName') ?: '1.2.2')
         buildConfigField 'String', 'GIT_SHA', "\"${(System.getenv('GITHUB_SHA') ?: 'local').take(7)}\""
     }
 

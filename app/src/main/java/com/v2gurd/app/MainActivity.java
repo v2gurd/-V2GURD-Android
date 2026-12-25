@@ -44,6 +44,8 @@ public class MainActivity extends Activity {
         }
     };
 
+    private android.webkit.ValueCallback<android.net.Uri[]> filePick;
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         IntentFilter filter = new IntentFilter(XrayVpnService.ACTION_STATUS);
@@ -52,7 +54,14 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<android.net.Uri[]> cb, FileChooserParams p) {
+                if (filePick != null) filePick.onReceiveValue(null);
+                filePick = cb;
+                try { startActivityForResult(p.createIntent(), 77); } catch (Exception e) { filePick = null; return false; }
+                return true;
+            }
+        });
         webView.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view, String url) {
                 notifyJs(XrayVpnService.lastState, XrayVpnService.lastDetail, XrayVpnService.lastConnected);
@@ -83,6 +92,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 77) {
+            if (filePick != null) filePick.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            filePick = null;
+            return;
+        }
         com.google.zxing.integration.android.IntentResult qr = com.google.zxing.integration.android.IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
         if (qr != null) {
             if (qr.getContents() != null) webView.evaluateJavascript("qrResult(" + JSONObject.quote(qr.getContents()) + ")", null);
@@ -102,7 +116,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void fetchSubscription(String address) {
+    private void fetchSubscription(String address, boolean vip) {
         io.execute(() -> {
             HttpURLConnection connection = null;
             try {
@@ -118,7 +132,7 @@ public class MainActivity extends Activity {
                 int code = connection.getResponseCode();
                 if (code < 200 || code >= 300) throw new IllegalStateException("پاسخ سرور اشتراک: HTTP " + code);
                 final String info = connection.getHeaderField("subscription-userinfo");
-                webView.post(() -> webView.evaluateJavascript("window.subInfo&&subInfo(" + JSONObject.quote(info == null ? "" : info) + ")", null));
+                if (!vip) webView.post(() -> webView.evaluateJavascript("window.subInfo&&subInfo(" + JSONObject.quote(info == null ? "" : info) + ")", null));
                 InputStream stream = connection.getInputStream();
                 if ("gzip".equalsIgnoreCase(connection.getContentEncoding())) stream = new GZIPInputStream(stream);
                 ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -132,10 +146,10 @@ public class MainActivity extends Activity {
                 JSONArray servers = parseSubscription(new String(buffer.toByteArray(), StandardCharsets.UTF_8));
                 if (servers.length() == 0) throw new IllegalStateException("هیچ کانفیگ پشتیبانی‌شده‌ای در پاسخ پیدا نشد");
                 final JSONArray result = servers;
-                runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript("window.subscriptionLoaded(" + result + ")", null); });
+                runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(vip ? "window.vipLoaded(" + JSONObject.quote(info == null ? "" : info) + "," + result + ")" : "window.subscriptionLoaded(" + result + ")", null); });
             } catch (Exception e) {
                 String message = e.getMessage() == null ? "دریافت اشتراک ناموفق بود" : e.getMessage();
-                runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript("window.subscriptionFailed(" + JSONObject.quote(message) + ")", null); });
+                runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(vip ? "window.vipLoaded('',null)" : "window.subscriptionFailed(" + JSONObject.quote(message) + ")", null); });
             } finally { if (connection != null) connection.disconnect(); }
         });
     }
@@ -328,8 +342,14 @@ public class MainActivity extends Activity {
             startService(i);
         }
         @JavascriptInterface public String appVersion() { return BuildConfig.VERSION_NAME + " (" + BuildConfig.GIT_SHA + ")"; }
-        @JavascriptInterface public void loadSubscription(String url) { fetchSubscription(url); }
+        @JavascriptInterface public void loadSubscription(String url) { fetchSubscription(url, false); }
+        @JavascriptInterface public void vipSub(String url) { fetchSubscription(url, true); }
         @JavascriptInterface public void pingServer(String uri, int index) { MainActivity.this.pingServer(uri, index); }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        News.refresh(this);
     }
 
     @Override protected void onDestroy() {

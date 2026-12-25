@@ -18,7 +18,7 @@ IMPORTANT FIRST-TIME SETUP
    V2GURD_KEY_ALIAS
    V2GURD_KEY_PASSWORD
 4. Never commit or upload the signing-secrets text file or the .jks file into the repository.
-5. Run the workflow "Publish V2GURD In-App Update" manually. Initial release values: version_name=1.2.1 and version_code=4.
+5. Run the workflow "Publish V2GURD In-App Update" manually. Current release values for this ZIP: version_name=1.2.2 and version_code=5.
 6. Because the currently installed app was built with a temporary debug signing key, it may not accept the first stable-key release as an update. For the one-time migration only, uninstall the old app and install the first signed release APK. Later updates use the same permanent key and do not require uninstalling.
 
 Every future release:
