@@ -13,7 +13,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{max-width:
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><div class="logo">V</div><div><h1>V2GURD <span class="muted">/ مدیریت</span></h1><small id="who" class="muted">پنل مدیریت امن</small></div></div><button id="logout" class="btn hidden" onclick="logout()">خروج</button></header>
-<section id="loginBox" class="panel login"><h2>ورود مدیر</h2><p class="muted">با حساب مدیر ثبت‌شده در Supabase وارد شوید.</p><label>ایمیل</label><input id="email" class="field" type="email" autocomplete="username" dir="ltr"><label>رمز عبور</label><input id="password" class="field" type="password" autocomplete="current-password" dir="ltr"><button id="loginBtn" class="btn primary" style="width:100%" onclick="login()">ورود امن</button><p id="loginMsg" class="muted"></p></section>
+<section id="loginBox" class="panel login"><h2>ورود مدیر</h2><p class="muted">با حساب مدیر ثبت‌شده در Supabase وارد شوید.</p><label>ایمیل</label><input id="email" class="field" type="email" autocomplete="username" dir="ltr"><label>رمز عبور</label><input id="password" class="field" type="password" autocomplete="current-password" dir="ltr"><button id="loginBtn" class="btn primary" style="width:100%" type="button">ورود امن</button><p id="loginMsg" class="muted"></p></section>
 <div id="app" class="hidden">
 <div class="notice">دسترسی فقط برای حسابی فعال است که شناسه آن در جدول <b>v2g_admins</b> ثبت شده باشد. کلید محرمانه service_role در این صفحه وجود ندارد.</div>
 <div class="stats"><div class="stat"><small>کاربران</small><b id="sUsers">—</b></div><div class="stat"><small>سفارش‌های باز</small><b id="sOrders">—</b></div><div class="stat"><small>درخواست‌های باز</small><b id="sRequests">—</b></div><div class="stat"><small>اشتراک‌های فعال</small><b id="sSubs">—</b></div></div>
@@ -104,6 +104,24 @@ async function deleteNews(id){if(!confirm("پیام برای همیشه حذف �
 function renderSettings(){if(!D.settings)return;let s=D.settings;$("cardNumber").value=s.card_number||"";$("cardOwner").value=s.card_owner||"";$("price").value=s.price||700000;$("adOn").value=String(s.ad_on);$("adText").value=s.ad_text||""}
 async function saveSettings(){let s=D.settings,p={card_number:$("cardNumber").value.trim(),card_owner:$("cardOwner").value.trim(),price:Number($("price").value),ad_on:$("adOn").value==="true",ad_text:$("adText").value};let {error}=await db.from("v2g_settings").update(p).eq("id",s.id);if(error){say(error.message);return}say("تنظیمات ذخیره شد");await loadAll()}
 function renderLogs(){$("logs").innerHTML=D.logs.length?'<table><thead><tr><th>زمان</th><th>مدیر</th><th>جدول</th><th>عملیات</th><th>شناسه ردیف</th></tr></thead><tbody>'+D.logs.map(x=>'<tr><td>'+dt(x.at)+'</td><td><small dir="ltr">'+esc(x.actor||"—")+'</small></td><td>'+esc(x.tbl||"—")+'</td><td>'+esc(x.action||"—")+'</td><td>'+esc(x.row_id||"—")+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">گزارشی نیست.</div>'}
+// Bind login explicitly; do not rely on inline onclick/global name resolution.
+window.login = login;
+const loginButton = $("loginBtn");
+if (loginButton) loginButton.addEventListener("click", (event) => {
+  event.preventDefault();
+  login().catch(err => {
+    const m = $("loginMsg");
+    if (m) m.textContent = "خطای اجرای ورود: " + (err?.message || String(err));
+  });
+});
+window.addEventListener("error", event => {
+  const m = $("loginMsg");
+  if (m && !m.textContent) m.textContent = "خطای صفحه: " + (event.message || "JavaScript error");
+});
+window.addEventListener("unhandledrejection", event => {
+  const m = $("loginMsg");
+  if (m) m.textContent = "خطای ارتباط/اجرای درخواست: " + (event.reason?.message || String(event.reason || "unknown"));
+});
 document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id==="tab-"+b.dataset.tab))});
 (async()=>{
   if(!db){$("loginMsg").textContent="اتصال‌گیر Supabase بارگذاری نشد. اینترنت یا cdn.jsdelivr.net را بررسی کن.";return}
