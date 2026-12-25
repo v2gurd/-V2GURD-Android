@@ -33,6 +33,12 @@ h1,h2,h3,b{color:#fff!important}p,small,.stateLabel,.muted{color:#a9bfdc!importa
 .cube img{width:70px!important;height:70px!important;border-radius:16px}
 @keyframes spin{from{transform:rotateX(-18deg) rotateY(0)}to{transform:rotateX(-18deg) rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.cube,body::after{animation:none}}
+</style><style>
+#bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;pointer-events:none}
+body::before,body::after{z-index:-1}body::before{display:none}
+#heroT{direction:ltr;text-align:center;font:800 17vw/1 Poppins,sans-serif;color:#e9e9e9;margin:12px 0 16px;text-shadow:-3px 0 #38bdf899,3px 0 #facc1566}
+.orb{touch-action:none;position:relative;z-index:2}.cube{animation:none!important}.eyebrow{display:none}header{padding:8px 12px!important}.iconbtn{background:#ffffff14!important;color:#fff!important;border:0!important}
+.cube i{-webkit-backdrop-filter:blur(2px) saturate(1.8);backdrop-filter:blur(2px) saturate(1.8)}
 </style></head>
 <body><div class="shell">
 <header><div class="brand"><img class="mark" src="logo.png" alt=""><div><b>V2GURD</b><small>SECURE CONNECTION</small></div></div><button class="iconbtn" onclick="go('settings')" aria-label="تنظیمات">⚙</button></header>
@@ -117,4 +123,12 @@ $('pick').onclick=()=>{if(!N)return;const box=$('apps');if(box.style.display==='
 JSON.parse(N.apps()).forEach(a=>{const l=document.createElement('label'),c=document.createElement('input');l.style.cssText='display:block;padding:8px';c.type='checkbox';c.value=a.p;c.checked=a.off;
 c.onchange=()=>{N.setBypass([...box.querySelectorAll(':checked')].map(x=>x.value).join(','));toast('از اتصال بعدی اعمال می‌شود')};l.append(c,' '+a.n);box.append(l)})};
 })();
+</script><script>
+(function(){const v=document.createElement('video');v.id='bgv';v.muted=v.autoplay=v.loop=true;v.playsInline=true;v.src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260613_180732_a54afbf6-b30d-470e-861f-669871f09f67.mp4";document.body.prepend(v);
+const h=document.createElement('div');h.id='heroT';h.innerHTML='Explore<br>New<br>World';document.getElementById('connect').prepend(h);
+const o=document.querySelector('.orb'),c=o&&o.querySelector('.cube');if(!c)return;let x=-22,y=35,px,py,down=false;
+o.onpointerdown=e=>{down=true;px=e.clientX;py=e.clientY;o.setPointerCapture(e.pointerId)};
+o.onpointerup=o.onpointercancel=()=>down=false;
+o.onpointermove=e=>{if(!down)return;y+=(e.clientX-px)*.6;x-=(e.clientY-py)*.6;px=e.clientX;py=e.clientY};
+(function f(){if(!down)y+=.25;c.style.transform='rotateX('+x+'deg) rotateY('+y+'deg)';requestAnimationFrame(f)})()})();
 </script></body></html>

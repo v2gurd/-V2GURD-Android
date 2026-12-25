@@ -59,6 +59,7 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new Bridge(), "V2GURD");
         setContentView(webView);
+        webView.getSettings().setMediaPlaybackRequiresUserGesture(false);
         webView.loadUrl("file:///android_asset/index.html");
     }
 
