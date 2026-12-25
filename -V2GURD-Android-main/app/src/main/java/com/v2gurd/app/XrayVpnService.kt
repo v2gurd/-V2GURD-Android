@@ -34,6 +34,7 @@ class XrayVpnService : VpnService() {
             ACTION_STOP -> shutdownTunnel("قطع شد", "تونل متوقف شد", startId)
             ACTION_START -> {
                 val link = intent.getStringExtra(EXTRA_CONFIG).orEmpty()
+                getSharedPreferences("v2", MODE_PRIVATE).edit().putString("last", link).apply()
                 val run = generation.incrementAndGet()
                 startForeground(NOTIFICATION_ID, notification("در حال راه‌اندازی موتور Xray"))
                 publish("در حال راه‌اندازی", "در انتظار موتور Xray", false)
@@ -79,6 +80,9 @@ class XrayVpnService : VpnService() {
             .addRoute("::", 0)
         // Keeps Xray's own sockets outside the VPN to prevent a routing loop.
         builder.addDisallowedApplication(packageName)
+        for (p in getSharedPreferences("v2", MODE_PRIVATE).getStringSet("bypass", emptySet()).orEmpty()) {
+            if (p.isNotBlank() && p != packageName) try { builder.addDisallowedApplication(p) } catch (e: Exception) { Log.w("V2GURD-Xray", "bypass $p", e) }
+        }
         val pfd = builder.establish() ?: error("اندروید رابط VPN را ایجاد نکرد")
         tun = pfd
 

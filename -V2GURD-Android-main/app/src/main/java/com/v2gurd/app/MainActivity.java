@@ -79,6 +79,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        com.google.zxing.integration.android.IntentResult qr = com.google.zxing.integration.android.IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
+        if (qr != null) {
+            if (qr.getContents() != null) webView.evaluateJavascript("qrResult(" + JSONObject.quote(qr.getContents()) + ")", null);
+            return;
+        }
         if (requestCode == VPN_REQUEST) {
             if (resultCode == RESULT_OK) launchVpnService();
             else notifyJs("مجوز رد شد", "اجازه ایجاد VPN داده نشد", false);
@@ -108,6 +113,8 @@ public class MainActivity extends Activity {
                 connection.setRequestProperty("Accept-Encoding", "gzip");
                 int code = connection.getResponseCode();
                 if (code < 200 || code >= 300) throw new IllegalStateException("پاسخ سرور اشتراک: HTTP " + code);
+                final String info = connection.getHeaderField("subscription-userinfo");
+                webView.post(() -> webView.evaluateJavascript("window.subInfo&&subInfo(" + JSONObject.quote(info == null ? "" : info) + ")", null));
                 InputStream stream = connection.getInputStream();
                 if ("gzip".equalsIgnoreCase(connection.getContentEncoding())) stream = new GZIPInputStream(stream);
                 ByteArrayOutputStream buffer = new ByteArrayOutputStream();
@@ -230,6 +237,31 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface public void connect(String config) { runOnUiThread(() -> startVpn(config)); }
+        @JavascriptInterface public void scanQr() {
+            runOnUiThread(() -> new com.google.zxing.integration.android.IntentIntegrator(MainActivity.this).setOrientationLocked(false).setPrompt("QR لینک اشتراک را اسکن کنید").initiateScan());
+        }
+        @JavascriptInterface public String stats() {
+            int uid = android.os.Process.myUid();
+            return android.net.TrafficStats.getUidRxBytes(uid) + "," + android.net.TrafficStats.getUidTxBytes(uid) + "," + (XrayVpnService.lastConnected ? 1 : 0);
+        }
+        @JavascriptInterface public String apps() {
+            org.json.JSONArray out = new org.json.JSONArray();
+            java.util.Set<String> off = getSharedPreferences("v2", MODE_PRIVATE).getStringSet("bypass", new java.util.HashSet<>());
+            Intent main = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+            for (android.content.pm.ResolveInfo r : getPackageManager().queryIntentActivities(main, 0)) {
+                String p = r.activityInfo.packageName;
+                if (p.equals(getPackageName())) continue;
+                try { out.put(new JSONObject().put("p", p).put("n", r.loadLabel(getPackageManager()).toString()).put("off", off.contains(p))); }
+                catch (org.json.JSONException ignored) { }
+            }
+            return out.toString();
+        }
+        @JavascriptInterface public void setBypass(String csv) {
+            getSharedPreferences("v2", MODE_PRIVATE).edit().putStringSet("bypass", new java.util.HashSet<>(java.util.Arrays.asList(csv.split(",")))).apply();
+        }
+        @JavascriptInterface public void openSite() {
+            runOnUiThread(() -> startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://v2gurd.ir"))));
+        }
         @JavascriptInterface public void disconnect() {
             Intent i = new Intent(MainActivity.this, XrayVpnService.class);
             i.setAction(XrayVpnService.ACTION_STOP);
