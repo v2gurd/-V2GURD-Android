@@ -1,0 +1,72 @@
+name: Publish V2GURD In-App Update
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'نسخه جدید؛ مثال 1.2.2'
+        required: true
+        default: '1.2.2'
+      version_code:
+        description: 'عدد نسخه جدید؛ باید از نسخه قبلی بزرگ‌تر باشد'
+        required: true
+        default: '5'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Install Gradle
+        run: |
+          curl -fL --retry 3 https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo "/tmp/gradle-8.9/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare stable signing key
+        env:
+          KEY_B64: ${{ secrets.V2GURD_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEY_B64" || (echo "Missing V2GURD_KEYSTORE_BASE64 secret" && exit 1)
+          echo "$KEY_B64" | base64 --decode > "$RUNNER_TEMP/v2gurd-release.jks"
+          test -s "$RUNNER_TEMP/v2gurd-release.jks"
+
+      - name: Download Xray Engine
+        run: |
+          mkdir -p app/libs
+          curl -fL --retry 3 https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.12.22/libv2ray.aar -o app/libs/libv2ray.aar
+          test -s app/libs/libv2ray.aar
+          unzip -t app/libs/libv2ray.aar
+
+      - name: Build signed APK
+        env:
+          V2GURD_KEYSTORE_PATH: ${{ runner.temp }}/v2gurd-release.jks
+          V2GURD_KEYSTORE_PASSWORD: ${{ secrets.V2GURD_KEYSTORE_PASSWORD }}
+          V2GURD_KEY_ALIAS: ${{ secrets.V2GURD_KEY_ALIAS }}
+          V2GURD_KEY_PASSWORD: ${{ secrets.V2GURD_KEY_PASSWORD }}
+        run: |
+          test -n "$V2GURD_KEYSTORE_PASSWORD"
+          test -n "$V2GURD_KEY_ALIAS"
+          test -n "$V2GURD_KEY_PASSWORD"
+          gradle assembleRelease --no-daemon -PappVersionName='${{ inputs.version_name }}' -PappVersionCode='${{ inputs.version_code }}'
+          cp app/build/outputs/apk/release/app-release.apk V2GURD.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version_name }}
+          name: V2GURD v${{ inputs.version_name }}
+          generate_release_notes: true
+          files: V2GURD.apk

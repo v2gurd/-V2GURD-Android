@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c1250">
+<title>V2GURD</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&family=Vazirmatn:wght@400;500;700;800&display=swap"><style>
+:root{--ac:#4f8cff;--ac2:#8b5cf6;--sky:#38d5ff;--tx:#14183a;--mu:#5d6488;--ln:#ffffffb0;--glass:#ffffffb8;--in:#ffffffd9;--bg:linear-gradient(165deg,#dcefff,#e9e4ff 55%,#d9defa);--sh:0 2px 4px #1d245a0f,0 16px 36px -12px #3b3fa040}
+body.dark{--tx:#eef0ff;--mu:#a9b0d8;--ln:#ffffff1f;--glass:#ffffff12;--in:#0b0f2ccc;--bg:linear-gradient(165deg,#0a1a4a,#1c1250 50%,#080b22);--sh:0 2px 4px #0004,0 18px 40px -14px #000a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light}html:has(body.dark){color-scheme:dark}
+body{margin:0;min-height:100dvh;color:var(--tx);background:var(--bg) fixed;font:14px/1.8 "DM Sans",Vazirmatn,Tahoma,sans-serif;overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.shell{max-width:560px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 16px 112px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.brand{display:flex;gap:10px;align-items:center;direction:ltr}.brand b{font-size:19px;letter-spacing:1px}.brand small{display:block;font-size:9px;color:var(--mu)}.mark{width:42px;height:42px;border-radius:14px;box-shadow:var(--sh)}
+.hidden,.blob,.hello,.section,.art,.hi,.hb,header .iconbtn{display:none!important}
+.page{display:none}.page.active{display:block;animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.ptitle{font-size:24px;font-weight:800;margin:4px 4px 14px}
+.card,.hm,.h2 button,nav{background:var(--glass);border:1px solid var(--ln);box-shadow:var(--sh);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.card{border-radius:22px;padding:18px;margin-bottom:14px;transition:transform .2s}@media(hover:hover){.card:hover{transform:translateY(-2px)}}
+p{color:var(--mu);margin:8px 0}.note,.muted{font-size:12px;color:var(--mu)}
+.btn{width:100%;min-height:48px;margin-top:10px;border:0;border-radius:16px;background:linear-gradient(120deg,var(--ac),var(--ac2));color:#fff;font-weight:700;box-shadow:0 8px 20px -10px var(--ac2)}
+.btn.secondary,.btn.ghost{background:var(--in);color:var(--tx);border:1px solid var(--ln);box-shadow:none}.btn:disabled{opacity:.5}
+button{transition:transform .15s,filter .2s}button:active{transform:scale(.95)}@media(hover:hover){button:hover{filter:brightness(1.08)}}
+.field{width:100%;margin:8px 0;padding:13px;border-radius:16px;border:1px solid var(--ln);background:var(--in);direction:ltr}
+.server{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px;margin-top:10px;border-radius:18px;background:var(--in);border:1px solid var(--ln)}
+.server.sel{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.serverIcon{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(140deg,var(--sky),var(--ac2));color:#fff;font-size:9px;font-weight:700}
+.serverInfo{flex:1;min-width:140px}.serverInfo b,.serverInfo small{display:block;overflow-wrap:anywhere}.serverInfo b{unicode-bidi:plaintext}.serverInfo small{font-size:11px;color:var(--mu)}
+.server button{min-width:40px;min-height:36px;border-radius:12px;border:1px solid var(--ln);background:var(--glass)}
+.ping{direction:ltr;unicode-bidi:plaintext;font-weight:700}.good{color:#0f9f6e}.mid{color:#c98a04}.bad{color:#e0455e}
+.empty{text-align:center;padding:24px;color:var(--mu)}
+#loadSubBtn:disabled::before{content:"";display:inline-block;width:14px;height:14px;margin-inline-end:8px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;vertical-align:-2px;animation:turn .8s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}
+.settingRow{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}.settingText small{display:block;color:var(--mu);word-break:break-all}
+.switch{width:50px;height:30px;flex:none;border:0;border-radius:20px;background:#8a90b366;position:relative}.switch::after{content:"";position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.switch.on{background:var(--ac)}.switch.on::after{right:24px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ac)}label{gap:10px;min-height:44px;align-items:center}
+#connect>:not(#home){display:none!important}
+#home{text-align:center}
+.hm{display:flex;flex-direction:column;align-items:center;border-radius:26px;padding:22px 16px}
+#hstate{display:block;font-size:22px;font-weight:800;transition:color .4s}#engine{font-size:12px;color:var(--mu)}
+#hgo{order:-1;width:172px;height:172px;margin:14px 0 28px;border-radius:50%;border:0;color:#fff;display:grid;place-items:center;background:radial-gradient(circle at 32% 25%,#8fe3ff,#4f8cff 42%,#6b3fe0 80%);box-shadow:inset 0 -10px 22px #1b0f6688,inset 0 6px 12px #ffffff77,0 0 0 12px #4f8cff2b,0 0 0 26px #8b5cf617,0 22px 44px #4f46e580;transition:background .4s,box-shadow .5s,transform .15s}
+#hgo svg{width:62px;height:62px}
+#home.busy #hgo{animation:pulse 1.3s ease-in-out infinite}@keyframes pulse{50%{filter:brightness(1.3) hue-rotate(25deg)}}
+#home.on #hgo{background:radial-gradient(circle at 32% 25%,#b6fff0,#14c8b0 45%,#1673c9 85%);box-shadow:inset 0 -10px 22px #0448,inset 0 6px 12px #fff8,0 0 0 12px #2ee6c63b,0 0 0 26px #38d5ff1c,0 0 60px #2ee6c6aa}
+#home.on #hstate{color:#0fae92}
+#hloc{width:100%;margin-top:14px;padding:12px;border-radius:16px;border:1px solid var(--ln);background:var(--in)}#hloc small,.h2 small{display:block;font-size:11px;color:var(--mu)}#hloc b{display:block;overflow-wrap:anywhere}
+.h2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}.h2 button{white-space:normal!important;border-radius:20px;padding:14px;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#live{font-weight:700}#home .card{margin-top:12px}
+nav{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(528px,100% - 24px);display:flex;padding:6px;border-radius:26px}
+nav button{flex:1;display:grid;justify-items:center;border:0;background:none;color:var(--mu);border-radius:20px;padding:7px 0;font-size:11px}nav button.on{color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2));font-weight:700}
+nav svg{width:22px;height:22px}
+#toast,.toast{position:fixed;z-index:100;bottom:96px;left:50%;transform:translate(-50%,10px);opacity:0;pointer-events:none;background:#171c46;color:#fff;border-radius:16px;padding:10px 16px;max-width:90%;width:max-content;transition:.2s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:350px){#hgo{width:140px;height:140px}.shell{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><div class="shell">
+<header><div class="brand"><img class="mark" src="logo.png" alt=""><div><b>V2GURD</b><small>SECURE CONNECTION</small></div></div><button class="iconbtn" onclick="go('settings')" aria-label="تنظیمات">⚙</button></header>
+<section id="connect" class="page active">
+<div class="hello"><div class="eyebrow">WELCOME BACK</div><h1>اتصال امن، بدون پیچیدگی.</h1><p>سرور دلخواهت را انتخاب کن و با یک لمس متصل شو.</p></div>
+<div class="card connection"><div class="stateRow"><span class="stateLabel">وضعیت اتصال</span><span class="state"><i class="dot" id="stateDot"></i><b id="vpnState">آماده اتصال</b></span></div><div class="orb"><img src="logo.png" alt="V2GURD"></div><div class="stateRow"><span class="stateLabel">سرور انتخاب‌شده</span><b id="selectedName" style="font-size:11px">انتخاب نشده</b></div><div class="stateRow" style="margin-top:12px"><span class="stateLabel">وضعیت موتور</span><b id="engineState" style="font-size:10px">Xray در انتظار</b></div><button class="btn" id="vpnConnect" onclick="connectSelected()">اتصال</button><button class="btn secondary" onclick="disconnectNativeVpn()">قطع اتصال</button></div>
+<div class="section"><h2>اشتراک سرورها</h2><small id="serverCount">۰ سرور</small></div>
+<div class="card"><textarea id="subscriptionUrl" class="field" rows="3" dir="ltr" placeholder="https:// لینک‌های اشتراک، هر کدام در یک خط"></textarea><button class="btn ghost" id="loadSubBtn" onclick="loadSubscription()">دریافت فهرست سرورها</button><button class="btn secondary" id="refreshServersBtn" onclick="refreshServers()">به‌روزرسانی سرورها</button><div id="serverList"><div class="empty">هنوز اشتراکی اضافه نشده است.</div></div><p class="note">پینگ نمایش‌داده‌شده، زمان برقراری اتصال TCP تا سرور است و با تأخیر واقعی داخل تونل یکسان نیست.</p></div>
+<div class="section"><h2>خرید سرویس</h2></div>
+<div class="card"><p class="note">برای خرید اشتراک وارد سایت V2GURD شوید.</p><button class="btn" onclick="openSite()">خرید سرویس</button></div>
+<div class="section"><h2>سرویس رایگان</h2></div>
+<div class="card"><button class="btn secondary" disabled>بعداً فعال می‌شود</button></div>
+<div class="section"><h2>پشتیبانی</h2></div>
+<div class="card"><p class="note">سؤال یا مشکلی دارید؟ از طریق سایت با ما در ارتباط باشید.</p><button class="btn ghost" onclick="openSite()">ارتباط با پشتیبانی</button></div>
+</section>
+<section id="settings" class="page">
+<div class="hello"><div class="eyebrow">APP PREFERENCES</div><h1>تنظیمات</h1><p>ظاهر برنامه و مدیریت تنظیمات اتصال.</p></div>
+<div class="section"><h2>نمایش</h2></div>
+<div class="card"><div class="settingRow"><div class="settingText"><b>حالت تیره</b><small>تغییر ظاهر برنامه بین روشن و تیره</small></div><button id="themeToggle" class="switch" role="switch" aria-checked="false" onclick="toggleTheme()" aria-label="حالت تیره"></button></div></div>
+<div class="section"><h2>اشتراک و اتصال</h2></div>
+<div class="card"><div class="settingText"><b>لینک اشتراک ذخیره‌شده</b><small id="savedSubscriptionLabel">لینکی ذخیره نشده است.</small></div><button class="btn secondary" onclick="clearSavedSubscription()">پاک کردن لینک ذخیره‌شده</button><button class="btn ghost" onclick="go('connect')">بازگشت به صفحه اتصال</button></div>
+<div class="section"><h2>درباره برنامه</h2></div>
+<div class="card"><div class="settingRow"><div class="settingText"><b>V2GURD</b><small>کلاینت اتصال مبتنی بر Xray</small></div><span class="muted" id="appVersion"></span></div><div class="settingRow"><div class="settingText"><b>سنجش پینگ</b><small>زمان نمایش‌داده‌شده، زمان اتصال TCP به سرور است و لزوماً تأخیر داخل تونل نیست.</small></div></div></div>
+</section>
+</div><nav class="nav"><button id="navConnect" class="active" onclick="go('connect')"><strong>◎</strong>اتصال</button><button id="navSettings" onclick="go('settings')"><strong>⚙</strong>تنظیمات</button></nav><div id="toast" class="toast"></div>
+<script>
+let servers=[],selected=-1,pingRun=0;
+const fa=n=>Number(n||0).toLocaleString("fa-IR");
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("show");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>e.classList.remove("show"),3000)}
+function go(page){document.querySelectorAll(".page").forEach(e=>e.classList.toggle("active",e.id===page));["connect","settings"].forEach(p=>document.getElementById("nav"+p[0].toUpperCase()+p.slice(1)).classList.toggle("active",p===page));if(page==="settings")refreshSettings()}
+function nativeVpnStatus(state,detail,isConnected){const s=state||"نامشخص";document.getElementById("vpnState").textContent=s;document.getElementById("engineState").textContent=detail||"بدون جزئیات";const connected=isConnected===true;document.querySelector(".state").style.color=connected?"#16a36a":"#c94c4c";document.getElementById("stateDot").classList.toggle("on",connected);document.querySelector(".orb").classList.toggle("connected",connected);if(/ناموفق|خطا|لغو|قطع شد|مجوز رد شد/.test(s))toast(s+" — "+(detail||""))}
+function loadSubscription(){const url=document.getElementById("subscriptionUrl").value.trim();if(!url){toast("لینک اشتراک را وارد کن");return}if(!/^https:\/\//i.test(url)){toast("لینک اشتراک باید HTTPS باشد");return}if(!window.V2GURD){toast("دریافت اشتراک فقط در نسخه اندروید فعال است");return}localStorage.setItem("v2gurd_subscription_url",url);document.getElementById("loadSubBtn").disabled=true;document.getElementById("refreshServersBtn").disabled=true;document.getElementById("loadSubBtn").textContent="در حال دریافت…";window.V2GURD.loadSubscription(url)}
+function refreshServers(){const saved=document.getElementById("subscriptionUrl").value.trim()||localStorage.getItem("v2gurd_subscription_url")||"";if(!saved){toast("ابتدا لینک اشتراک را وارد کن");document.getElementById("subscriptionUrl").focus();return}document.getElementById("subscriptionUrl").value=saved;loadSubscription()}
+window.subscriptionLoaded=function(items){document.getElementById("loadSubBtn").disabled=false;document.getElementById("refreshServersBtn").disabled=false;document.getElementById("loadSubBtn").textContent="دریافت فهرست سرورها";servers=Array.isArray(items)?items:[];selected=servers.length?Math.min(Math.max(selected,0),servers.length-1):-1;servers.forEach(s=>s.ping=null);renderServers();toast(servers.length+" سرور دریافت شد");pingAllServers()};
+window.subscriptionFailed=function(message){document.getElementById("loadSubBtn").disabled=false;document.getElementById("refreshServersBtn").disabled=false;document.getElementById("loadSubBtn").textContent="دریافت فهرست سرورها";toast(message||"دریافت اشتراک ناموفق بود")};
+function renderServers(){document.getElementById("serverCount").textContent=fa(servers.length)+" سرور";const box=document.getElementById("serverList");if(!servers.length){box.innerHTML='<div class="empty">سروری پیدا نشد.</div>';document.getElementById("selectedName").textContent="انتخاب نشده";return}box.innerHTML=servers.map((s,i)=>'<div class="server"><div class="serverIcon">'+escapeHtml(s.protocol)+'</div><div class="serverInfo"><b>'+escapeHtml(s.name)+'</b><small>'+escapeHtml(s.protocol)+' · <span class="ping" id="ping-'+i+'">'+(s.ping===null||s.ping===undefined?"در انتظار سنجش":escapeHtml(s.ping))+'</span></small></div><button onclick="selectServer('+i+')">'+(i===selected?"انتخاب‌شده":"انتخاب")+'</button></div>').join("");document.getElementById("selectedName").textContent=servers[selected]?.name||"انتخاب نشده"}
+function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function selectServer(i){if(!servers[i])return;selected=i;renderServers();toast("سرور انتخاب شد")}
+function connectSelected(){if(selected<0||!servers[selected]){toast("ابتدا لینک اشتراک را دریافت و یک سرور انتخاب کن");return}window.V2GURD.connect(servers[selected].uri)}
+function disconnectNativeVpn(){if(window.V2GURD)window.V2GURD.disconnect();else toast("فقط در اپ اندروید فعال است")}
+function pingAllServers(){if(!window.V2GURD||!servers.length)return;const run=++pingRun;servers.forEach((s,i)=>{const el=document.getElementById("ping-"+i);if(el)el.textContent="در حال سنجش…";window.V2GURD.pingServer(s.uri,i)})}
+window.serverPingResult=function(index,ms,error){if(index<0||index>=servers.length)return;servers[index].ping=error?"عدم دسترسی":(ms+" ms");const el=document.getElementById("ping-"+index);if(el)el.textContent=servers[index].ping};
+function applyTheme(dark){document.body.classList.toggle("dark",dark);const b=document.getElementById("themeToggle");if(b){b.classList.toggle("on",dark);b.setAttribute("aria-checked",dark?"true":"false")}localStorage.setItem("v2gurd_dark_mode",dark?"1":"0")}
+function toggleTheme(){applyTheme(!document.body.classList.contains("dark"))}
+function refreshSettings(){const saved=localStorage.getItem("v2gurd_subscription_url")||"";document.getElementById("savedSubscriptionLabel").textContent=saved?saved:"لینکی ذخیره نشده است.";const dark=localStorage.getItem("v2gurd_dark_mode")==="1";const b=document.getElementById("themeToggle");if(b){b.classList.toggle("on",dark);b.setAttribute("aria-checked",dark?"true":"false")}}
+function clearSavedSubscription(){localStorage.removeItem("v2gurd_subscription_url");document.getElementById("subscriptionUrl").value="";document.getElementById("savedSubscriptionLabel").textContent="لینکی ذخیره نشده است.";toast("لینک اشتراک ذخیره‌شده پاک شد")}
+window.addEventListener("load",()=>{if(window.V2GURD)document.getElementById("appVersion").textContent=window.V2GURD.appVersion();const saved=localStorage.getItem("v2gurd_subscription_url");if(saved)document.getElementById("subscriptionUrl").value=saved;applyTheme(localStorage.getItem("v2gurd_dark_mode")==="1")});
+</script><script>
+function openSite(){if(window.V2GURD&&V2GURD.openSite)V2GURD.openSite();else location.href='https://v2gurd.ir'}
+(function(){})();
+</script><script>
+(function(){
+const $=id=>document.getElementById(id),N=window.V2GURD;
+const card=document.querySelector('#connect .connection');
+card.insertAdjacentHTML('beforeend','<button class="btn ghost" id="best">اتصال به بهترین سرور</button><p id="live" style="text-align:center"></p>');
+card.insertAdjacentHTML('afterend','<div class="card" id="usage" style="display:none;text-align:center"><div id="ring" style="width:110px;height:110px;margin:auto;border-radius:50%;display:grid;place-items:center"><b id="pct" style="background:#0b1730;width:86px;height:86px;border-radius:50%;display:grid;place-items:center"></b></div><p id="left"></p><p id="warn" style="color:#fbbf24!important"></p><button class="btn" id="renew" style="display:none" onclick="openSite()">تمدید سرویس</button></div><div class="card"><button class="btn secondary" id="qr">اسکن QR اشتراک</button><button class="btn secondary" id="pick">برنامه‌های بدون VPN</button><div id="apps" style="display:none;max-height:260px;overflow:auto"></div></div>');
+
+window.subInfo=function(h){const v={};h.split(';').forEach(x=>{const [k,n]=x.split('=');if(n)v[k.trim()]=+n});
+const used=(v.upload||0)+(v.download||0),total=v.total||0,days=v.expire?Math.ceil((v.expire*1000-Date.now())/864e5):null;
+$('usage').style.display=total||v.expire?'block':'none';
+const p=total?Math.max(0,Math.round(100-used*100/total)):100;
+$('ring').style.background='conic-gradient(#22d3ee '+p+'%,#ffffff1a 0)';$('pct').textContent=total?fa(p)+'٪':'∞';
+$('left').textContent=(total?fa(Math.max(0,(total-used)/1073741824).toFixed(1))+' گیگ باقی‌مانده':'حجم نامحدود')+(days===null?'':'، '+fa(Math.max(0,days))+' روز');
+const low=(total&&p<=10)||(days!==null&&days<=3);
+$('warn').textContent=low?'اشتراک شما رو به پایان است':'';$('renew').style.display=low?'block':'none'};
+
+let got=null,timer;const old=window.serverPingResult;
+function finish(){if(!got)return;clearTimeout(timer);let b=-1;got.forEach((ms,i)=>{if(b<0||ms<got.get(b))b=i});got=null;$('best').disabled=false;
+if(b<0){toast('هیچ سروری پاسخ نداد');return}selected=b;renderServers();connectSelected()}
+window.serverPingResult=function(i,ms,err){old(i,ms,err);if(!got)return;got.set(i,err?1e9:ms);if(got.size>=servers.length){got.forEach((m,k)=>{if(m===1e9)got.delete(k)});finish()}};
+$('best').onclick=()=>{if(!N||!servers.length){toast('ابتدا لینک اشتراک را دریافت کن');return}got=new Map();$('best').disabled=true;pingAllServers();timer=setTimeout(()=>{got.forEach((m,k)=>{if(m===1e9)got.delete(k)});finish()},15000)};
+
+let prev=null,since=0;const speed=b=>b>1048576?fa((b/1048576).toFixed(1))+' مگ':fa(Math.round(b/1024))+' کیلو';
+setInterval(()=>{if(!N)return;const [r,t,on]=N.stats().split(',').map(Number);if(!on){since=0;prev=null;$('live').textContent='';return}
+since=since||Date.now();const s=Math.floor((Date.now()-since)/1000);
+if(prev)$('live').textContent='↓ '+speed(r-prev[0])+'  ↑ '+speed(t-prev[1])+' در ثانیه، زمان '+new Date(s*1000).toISOString().slice(11,19);prev=[r,t]},1000);
+
+$('qr').onclick=()=>{if(N&&N.scanQr)N.scanQr();else toast('اسکن QR در این نسخه نصب نشده است')};
+window.qrResult=t=>{if(!t.startsWith('https://')){toast('این QR لینک اشتراک نیست');return}$('subscriptionUrl').value=t;loadSubscription()};
+$('pick').onclick=()=>{if(!N)return;const box=$('apps');if(box.style.display==='block'){box.style.display='none';return}box.style.display='block';box.textContent='';
+JSON.parse(N.apps()).forEach(a=>{const l=document.createElement('label'),c=document.createElement('input');l.style.cssText='display:block;padding:8px';c.type='checkbox';c.value=a.p;c.checked=a.off;
+c.onchange=()=>{N.setBypass([...box.querySelectorAll(':checked')].map(x=>x.value).join(','));toast('از اتصال بعدی اعمال می‌شود')};l.append(c,' '+a.n);box.append(l)})};
+})();
+</script><script>
+(function(){
+const $=s=>document.querySelector(s),first=$('#connect'),host=first.parentNode;
+const card=t=>[...document.querySelectorAll('#connect .card')].find(c=>c.textContent.includes(t));
+const pages={connect:'اتصال',servers:'سرورها',service:'سرویس',support:'پشتیبانی',settings:'تنظیمات'};
+const parts={servers:[$('#subscriptionUrl').closest('.card'),$('#qr')],service:[$('#usage'),card('وارد سایت'),card('بعداً فعال')],support:[card('ارتباط با پشتیبانی')],settings:[$('#pick')]};
+if(parts.servers[1]){const q=document.createElement('div');q.className='card';q.append($('#qr'));parts.servers[1]=q}
+if($('#pick'))parts.settings=[$('#pick').closest('.card')];
+for(const id in pages){let p=document.getElementById(id);if(!p){p=document.createElement('section');p.id=id;p.className='page';host.insertBefore(p,$('#settings'))}
+(parts[id]||[]).forEach(e=>e&&(id==='settings'?p.prepend(e):p.append(e)));
+if(id!=='connect'){const h=document.createElement('h1');h.className='ptitle';h.textContent=pages[id];p.prepend(h)}}
+const nav=$('nav');nav.textContent='';
+window.go=id=>{document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id===id));[...nav.children].forEach(b=>b.classList.toggle('on',b.dataset.p===id));scrollTo(0,0)};
+for(const id in pages){const b=document.createElement('button');b.dataset.p=id;b.textContent=pages[id];b.onclick=()=>go(id);nav.append(b)}
+const fr=card('بعداً فعال');if(fr){const b=document.createElement('b');b.textContent='سرویس رایگان';fr.prepend(b)}go('connect')})();
+</script><script>
+(function(){
+const anchor=document.getElementById('vpnConnect');
+anchor.insertAdjacentHTML('beforebegin','<div id="slide" class="snap"><div id="fill"></div><span id="hint"></span><button id="knob" aria-label="اتصال یا قطع"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v9M7 6a8 8 0 1010 0"/></svg></button></div>');
+const $=i=>document.getElementById(i),box=$('slide'),knob=$('knob');let start=null,x=0;
+const max=()=>box.clientWidth-68;
+const isOn=()=>['متصل','در حال راه‌اندازی','در حال بررسی اتصال','سرور پاسخ نمی‌دهد'].includes($('vpnState').textContent.trim());
+function place(v){x=Math.max(0,Math.min(max(),v));knob.style.transform='translateX('+x+'px)';$('fill').style.width=(68+x)+'px'}
+function sync(){if(start!==null)return;const on=isOn(),st=$('vpnState').textContent.trim();box.classList.toggle('on',st==='متصل');place(on?max():0);
+$('hint').textContent=!on?'برای اتصال بکشید':st==='متصل'?'برای قطع برگردانید':st}
+const toggle=()=>isOn()?disconnectNativeVpn():connectSelected();
+knob.onpointerdown=e=>{start=e.clientX-x;box.classList.remove('snap');knob.setPointerCapture(e.pointerId)};
+knob.onpointermove=e=>{if(start!==null)place(e.clientX-start)};
+knob.onpointerup=knob.onpointercancel=e=>{if(start===null)return;const on=isOn(),done=e.type==='pointerup'&&(on?x<max()*.25:x>max()*.75);start=null;box.classList.add('snap');
+if(done){navigator.vibrate&&navigator.vibrate(30);toggle()}sync()};
+knob.onclick=e=>{if(e.detail===0)toggle()};
+new ResizeObserver(sync).observe(box);setInterval(sync,500);sync();
+})();
+</script><script>
+(function(){
+const o=document.querySelector('.orb');o.insertAdjacentHTML('beforeend','<i class="fx w"></i><i class="fx w"></i><i class="fx arc"></i>');let was='';
+function burst(){for(let i=0;i<18;i++){const d=document.createElement('i');d.className='spark';d.style.background=['#22c55e','#22d3ee','#facc15'][i%3];o.append(d);const a=i*Math.PI/9;
+d.animate([{transform:'none',opacity:1},{transform:'translate('+Math.cos(a)*125+'px,'+Math.sin(a)*125+'px) scale(.2)',opacity:0}],{duration:900,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>d.remove()}}
+setInterval(()=>{const t=document.getElementById('vpnState').textContent.trim();if(t===was)return;
+o.classList.toggle('busy',t.startsWith('در حال'));o.classList.toggle('done',t==='متصل');o.classList.toggle('pop',t==='متصل');if(t==='متصل')burst();was=t},200);
+})();
+</script><script>
+(function(){
+const $=i=>document.getElementById(i),K='v2_store';
+let db={subs:[],manual:[],sel:''};try{db=Object.assign(db,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>localStorage.setItem(K,JSON.stringify(db));
+const card=$('subscriptionUrl').closest('.card');
+card.insertAdjacentHTML('afterend','<div class="card"><textarea id="one" class="field" rows="2" dir="ltr" placeholder="vless:// vmess:// trojan:// ss://" style="width:100%;box-sizing:border-box"></textarea><button class="btn" id="addOne">افزودن سرور تکی</button></div><div class="card"><b>ذخیره‌شده‌ها</b><div id="saved"></div></div>');
+function vmName(x){if(x.protocol!=='VMess'||!/^VMess( · | )\d+$/.test(x.name))return x.name;try{const b=x.uri.slice(8).replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)))).ps||x.name}catch(e){return x.name}}
+function rebuild(){const all=db.subs.flatMap(x=>x.items).concat(db.manual);servers=all.map(x=>({...x,name:vmName(x),ping:null}));
+selected=servers.findIndex(x=>x.uri===db.sel);if(selected<0&&servers.length)selected=0;renderServers();
+if(selected>=0)$('selectedName').textContent=servers[selected].name;draw();if(servers.length)pingAllServers()}
+function row(name,remove){const d=document.createElement('div'),n=document.createElement('span'),b=document.createElement('button');
+d.style.cssText='display:flex;gap:8px;align-items:center;margin-top:10px';n.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';n.textContent=name;
+b.textContent='حذف';b.className='btn secondary';b.style.cssText='width:auto;margin:0;padding:6px 14px';b.onclick=()=>{if(b.textContent==='حذف'){b.textContent='مطمئنید؟';setTimeout(()=>b.textContent='حذف',3000);return}remove();save();rebuild()};d.append(n,b);$('saved').append(d)}
+function draw(){$('saved').textContent='';db.subs.forEach((x,i)=>{let h=x.url;try{h=new URL(x.url).host}catch(e){}row('اشتراک '+h+' ('+fa(x.items.length)+')',()=>{db.subs.splice(i,1);
+if(localStorage.getItem('v2gurd_subscription_url')===x.url){localStorage.removeItem('v2gurd_subscription_url');$('subscriptionUrl').value=''}})});
+db.manual.forEach((x,i)=>row(x.name,()=>db.manual.splice(i,1)));if(!db.subs.length&&!db.manual.length)$('saved').textContent='هنوز چیزی ذخیره نشده است.'}
+
+let pending='',queue=[];const load=window.loadSubscription,ok=window.subscriptionLoaded,fail=window.subscriptionFailed;
+window.loadSubscription=function(){const f=$('subscriptionUrl'),l=f.value.match(/https:\/\/\S+/gi);if(l){f.value=l[0];queue=[...new Set(l.slice(1).concat(queue))].filter(u=>u!==l[0])}pending=f.value.trim();load()};
+function next(){if(!queue.length)return;$('subscriptionUrl').value=queue.shift();loadSubscription()}
+window.subscriptionLoaded=function(items){ok(items);if(pending&&items.length){const e=db.subs.find(x=>x.url===pending);if(e)e.items=items;else db.subs.push({url:pending,items});save()}pending='';rebuild();next()};
+window.subscriptionFailed=function(m){fail(m);pending='';next()};
+window.refreshServers=function(){if(!db.subs.length){toast('اشتراکی ذخیره نشده است');return}queue=db.subs.map(x=>x.url);next()};
+const pick=window.selectServer;window.selectServer=function(i){pick(i);if(servers[i]){db.sel=servers[i].uri;save()}};
+
+function add(text){let n=0;text.split(/[\r\n]+|\s+(?=(?:vless|vmess|trojan|ss):\/\/)/i).map(x=>x.trim()).forEach(line=>{const m=line.match(/^(vless|vmess|trojan|ss):\/\//i);if(!m)return;
+const k=line.indexOf('#'),uri=(k<0?line:line.slice(0,k)).trim(),tag=k<0?'':line.slice(k+1),protocol={vless:'VLESS',vmess:'VMess',trojan:'Trojan',ss:'Shadowsocks'}[m[1].toLowerCase()];let name='';
+try{name=tag?decodeURIComponent(tag):protocol==='VMess'?JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(uri.slice(8).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))).ps:''}catch(e){}
+if(!db.manual.some(x=>x.uri===uri)){db.manual.push({uri,protocol,name:name||protocol+' '+(db.manual.length+1)});n++}});
+if(!n){toast('کانفیگ جدید و معتبری پیدا نشد');return false}save();rebuild();toast(fa(n)+' سرور ذخیره شد');return true}
+$('addOne').onclick=()=>{if(add($('one').value))$('one').value=''};
+window.qrResult=t=>{if(t.startsWith('https://')){$('subscriptionUrl').value=t;loadSubscription()}else add(t)};
+const cl=[...document.querySelectorAll('#settings .card')].find(c=>c.textContent.includes('لینک اشتراک ذخیره‌شده'));if(cl)cl.style.display='none';
+rebuild();
+})();
+</script><script>
+(function(){
+[['#ff8a65','-60px','-40px'],['#a78bfa','55vw','35vh'],['#5eead4','-40px','70vh']].forEach(([c,l,t])=>{const b=document.createElement('i');b.className='blob';b.style.cssText='background:'+c+';left:'+l+';top:'+t;document.body.prepend(b)});
+const IC={"home": "<path d=\"M48 10l30 11v22c0 21-13 35-30 43C31 78 18 64 18 43V21z\"/><rect x=\"36\" y=\"44\" width=\"24\" height=\"20\" rx=\"5\" fill=\"#fff\"/><path d=\"M41 44v-6a7 7 0 0114 0v6\" stroke=\"#fff\" stroke-width=\"5\" fill=\"none\"/>", "on": "<path d=\"M48 8c17 12 20 34 12 56H36C28 42 31 20 48 8zM36 48L22 64v12l16-10zM60 48l14 16v12L58 66z\"/><circle cx=\"48\" cy=\"34\" r=\"8\" fill=\"#fff\"/><path d=\"M41 70h14l-7 18z\" fill=\"#ffb14a\"/>", "servers": "<circle cx=\"48\" cy=\"48\" r=\"36\"/><g stroke=\"#fff\" stroke-width=\"4\" fill=\"none\"><ellipse cx=\"48\" cy=\"48\" rx=\"16\" ry=\"36\"/><path d=\"M13 48h70M20 28h56M20 68h56\"/></g>", "service": "<rect x=\"16\" y=\"38\" width=\"64\" height=\"46\" rx=\"8\"/><rect x=\"11\" y=\"28\" width=\"74\" height=\"18\" rx=\"6\"/><path d=\"M44 28h8v56h-8z\" fill=\"#fff\"/><path d=\"M48 27C36 4 16 17 34 27zm0 0C60 4 80 17 62 27z\"/>", "support": "<path d=\"M18 54v-8a30 30 0 0160 0v8\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"9\"/><rect x=\"11\" y=\"46\" width=\"21\" height=\"30\" rx=\"10\"/><rect x=\"64\" y=\"46\" width=\"21\" height=\"30\" rx=\"10\"/><path d=\"M74 72c0 10-10 13-22 13\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"6\" stroke-linecap=\"round\"/>", "settings": "<circle cx=\"48\" cy=\"48\" r=\"23\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"16\"/><circle cx=\"48\" cy=\"48\" r=\"35\" fill=\"none\" stroke=\"url(#g)\" stroke-width=\"11\" stroke-dasharray=\"13 14.5\"/>"};let gn=0;const svg=k=>{const id='grad'+(++gn);return '<svg viewBox="0 0 96 96" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="96" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#ff8a65"/><stop offset="1" stop-color="#ff5c8a"/></linearGradient></defs><g fill="url(#'+id+')">'+IC[k].split('url(#g)').join('url(#'+id+')')+'</g></svg>'};
+function art(file,key){const d=document.createElement('div');d.className='art';d.innerHTML=svg(key);const i=new Image();i.alt='';i.onload=()=>d.replaceChildren(i);i.src=file;return d}
+const h=new Date().getHours(),hi=document.createElement('div');hi.className='hi';hi.innerHTML='<b></b><small></small>';
+hi.firstChild.textContent=(h<5?'شب بخیر':h<12?'صبح بخیر':h<18?'روز بخیر':'عصر بخیر')+' رفیق';
+const home=art('art-home.png','home');document.getElementById('connect').prepend(hi,home);
+['servers','service','support','settings'].forEach(id=>document.querySelector('#'+id+' .ptitle').after(art('art-'+id+'.png',id)));
+let was=null;setInterval(()=>{const on=document.getElementById('vpnState').textContent.trim()==='متصل';if(on===was)return;was=on;
+home.innerHTML=svg(on?'on':'home');
+const i=new Image();i.onload=()=>home.replaceChildren(i);i.src=on?'art-on.png':'art-home.png';
+hi.lastChild.textContent=on?'وصل شدی، خوش بگذره!':'آماده‌ای؟ دایره را بکش تا وصل شویم'},300);
+})();
+</script><script>
+(function(){
+const $=i=>document.getElementById(i),N=window.V2GURD,get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const state=()=>$('vpnState').textContent.trim();
+const opt=get('v2_opt',{auto:false,fail:false,iran:false});
+const box=document.createElement('div');box.className='card';$('settings').querySelector('.ptitle').nextElementSibling.after(box);
+[['auto','اتصال خودکار هنگام باز شدن'],['fail','تعویض خودکار سرور هنگام قطعی'],['iran','سایت‌های ‎.ir بدون VPN']].forEach(([k,t])=>{const l=document.createElement('label'),c=document.createElement('input');l.style.cssText='display:flex;justify-content:space-between;padding:10px 0';c.type='checkbox';c.checked=opt[k];
+c.onchange=()=>{opt[k]=c.checked;set('v2_opt',opt);if(k==='iran'){N&&N.setIran(c.checked);toast('از اتصال بعدی اعمال می‌شود')}};l.append(t,c);box.append(l)});
+N&&N.setIran&&N.setIran(opt.iran);
+if(opt.auto)setTimeout(()=>{if(servers.length&&state()!=='متصل')connectSelected()},2000);
+
+let was='',tried=new Set();setInterval(()=>{const t=state();if(t===was)return;was=t;if(t==='متصل'){tried.clear();return}
+if(!opt.fail||!['سرور پاسخ نمی‌دهد','اتصال ناموفق'].includes(t)||tried.size>=3)return;tried.add(selected);
+let b=-1;servers.forEach((s,i)=>{const p=parseFloat(s.ping);if(!tried.has(i)&&p>0&&(b<0||p<parseFloat(servers[b].ping)))b=i});if(b<0)return;
+toast('سرور عوض شد');disconnectNativeVpn();setTimeout(()=>{selectServer(b);connectSelected()},1200)},500);
+
+let fav=get('v2_fav',[]),q='';const list=$('serverList');
+list.insertAdjacentHTML('beforebegin','<input class="field" id="find" placeholder="جست‌وجوی سرور" style="width:100%;box-sizing:border-box">');
+function share(s){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99;background:#000a;display:grid;place-content:center;gap:10px;padding:30px;text-align:center';
+const src=N&&N.qr?N.qr(s.uri):'';if(src){const i=new Image();i.src=src;i.style.cssText='width:240px;border-radius:16px';o.append(i)}
+const b=document.createElement('button');b.className='btn';b.textContent='کپی کانفیگ';b.onclick=e=>{e.stopPropagation();N&&N.copy&&N.copy(s.uri);toast('کپی شد')};o.append(b);o.onclick=()=>o.remove();document.body.append(o)}
+function deco(){const rows=[...list.querySelectorAll('.server')];rows.forEach((r,i)=>{const s=servers[i];if(!s)return;r.style.display=s.name.toLowerCase().includes(q)?'':'none';
+if(r.dataset.d)return;r.dataset.d=1;const on=fav.includes(s.uri);[[on?'★':'☆',()=>{fav=on?fav.filter(u=>u!==s.uri):[...fav,s.uri];set('v2_fav',fav);renderServers();deco()}],['⤴',()=>share(s)]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;r.append(b)})});
+rows.filter((r,i)=>servers[i]&&fav.includes(servers[i].uri)).reverse().forEach(r=>list.prepend(r))}
+const draw=window.renderServers;window.renderServers=function(){draw();deco()};$('find').oninput=e=>{q=e.target.value.toLowerCase();renderServers()};renderServers();
+
+const conn=document.querySelector('#connect .connection');
+conn.insertAdjacentHTML('beforeend','<button class="btn ghost" id="speed">تست سرعت</button>');
+$('speed').onclick=()=>{if(!N||!N.speedTest||state()!=='متصل'){toast('اول وصل شوید');return}$('speed').disabled=true;$('speed').textContent='در حال تست...';N.speedTest()};
+window.speedResult=v=>{$('speed').disabled=false;$('speed').textContent=v<0?'تست ناموفق، دوباره بزنید':'سرعت دانلود: '+fa(v.toFixed(1))+' مگابیت'};
+
+$('service').insertAdjacentHTML('beforeend','<div class="card"><b>مصرف ۷ روز اخیر</b><div id="chart" style="display:flex;gap:6px;align-items:flex-end;height:130px;margin-top:12px"></div></div>');
+const day=d=>new Date(Date.now()-d*864e5).toDateString();
+function usage(){const u=get('v2_use',{d:{},last:null});if(N){const [r,t]=N.stats().split(',').map(Number),now=r+t;if(u.last!==null){const k=day(0);u.d[k]=(u.d[k]||0)+(now>=u.last?now-u.last:now)}u.last=now;set('v2_use',u)}
+const v=[6,5,4,3,2,1,0].map(i=>[i,u.d[day(i)]||0]),max=Math.max(1,...v.map(x=>x[1]));$('chart').innerHTML=v.map(([i,b])=>'<div style="flex:1;text-align:center;font-size:10px"><div style="height:'+Math.max(3,b/max*100)+'px;border-radius:8px;background:var(--ac)"></div>'+new Date(Date.now()-i*864e5).toLocaleDateString('fa-IR',{weekday:'narrow'})+'<br>'+fa(Math.round(b/1048576))+'</div>').join('')}
+usage();setInterval(usage,5000);
+})();
+</script><script>
+(function(){
+const $=i=>document.getElementById(i),N=window.V2GURD,get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const card=(page,title)=>{const c=el('div','card');c.append(el('b','',title));$(page).append(c);return c};
+const btn=(box,t,f)=>{const b=el('button','btn secondary',t);b.onclick=f;box.append(b);return b};
+const state=()=>$('vpnState').textContent.trim();
+const p=get('v2_pref',{color:'',big:false,simple:false,hide:false,sort:false,limit:0});const keep=()=>set('v2_pref',p);
+function look(){p.color?document.body.style.setProperty('--ac',p.color):document.body.style.removeProperty('--ac');document.body.style.zoom=p.big?1.15:1;
+['.connection .stateLabel','#speed','#best','#live'].forEach(q=>document.querySelectorAll(q).forEach(e=>e.style.display=p.simple?'none':''))}
+
+const a=card('settings','ظاهر');['#ff6b81','#2563eb','#10b981','#8b5cf6','#f59e0b'].forEach(c=>{const b=el('button');b.style.cssText='width:36px;height:36px;border-radius:50%;border:0;margin:10px 4px;background:'+c;b.onclick=()=>{p.color=c;keep();look()};a.append(b)});
+const check=(box,k,t,f)=>{const l=el('label'),c=el('input');l.style.cssText='display:flex;justify-content:space-between;padding:10px 0';c.type='checkbox';c.checked=p[k];c.onchange=()=>{p[k]=c.checked;keep();f()};l.append(t,c);box.append(l)};
+check(a,'big','متن بزرگ',look);check(a,'simple','حالت ساده',look);
+
+const t=card('connect','تایمر قطع خودکار');[[30,'۳۰ دقیقه'],[60,'۱ ساعت'],[120,'۲ ساعت'],[0,'لغو']].forEach(([m,x])=>btn(t,x,()=>{if(!N||!N.sleepTimer)return;N.sleepTimer(m);toast(m?'قطع خودکار تنظیم شد':'تایمر لغو شد')}));
+
+const names=get('v2_names',{}),draw=window.renderServers;
+window.renderServers=function(){servers.forEach(s=>{if(names[s.uri])s.name=names[s.uri]});draw();
+const rows=[...$('serverList').querySelectorAll('.server')],ms=i=>parseFloat(servers[i].ping)||1e9;
+rows.forEach((r,i)=>{if(!servers[i])return;const b=el('button','','✎');b.onclick=()=>{const v=el('input','field');v.value=servers[i].name;v.onchange=()=>{names[servers[i].uri]=v.value.trim();set('v2_names',names);renderServers()};r.append(v);v.focus()};r.append(b);
+if(p.hide&&/ناموفق|خطا|timeout/i.test(servers[i].ping))r.style.display='none'});
+if(p.sort)rows.map((r,i)=>[r,i]).filter(x=>servers[x[1]]).sort((x,y)=>ms(x[1])-ms(y[1])).forEach(x=>$('serverList').append(x[0]))};
+const o=card('servers','فهرست');check(o,'sort','مرتب‌سازی بر اساس پینگ',renderServers);check(o,'hide','پنهان کردن سرورهای خراب',renderServers);
+btn(o,'پشتیبان‌گیری (کپی)',()=>{if(N&&N.copy){N.copy(localStorage.getItem('v2_store')||'');toast('کپی شد؛ جای امن نگه دارید')}});
+const r=el('textarea','field');r.placeholder='متن پشتیبان را اینجا بچسبانید';r.style.cssText='width:100%;box-sizing:border-box';o.append(r);
+btn(o,'بازیابی',()=>{try{const d=JSON.parse(r.value);if(!Array.isArray(d.subs)||!Array.isArray(d.manual))throw 0;set('v2_store',d);location.reload()}catch(e){toast('متن پشتیبان درست نیست')}});
+
+const h=card('service','تاریخچه و مدال'),log=el('p'),med=el('p');h.append(med,log);
+let hist=get('v2_hist',[]),start=0,warned='';
+function show(){log.textContent=hist.slice(-5).reverse().map(x=>new Date(x[0]).toLocaleDateString('fa-IR')+'، '+fa(x[1])+' دقیقه').join(' | ')||'هنوز اتصالی ثبت نشده';
+const n=new Set(hist.map(x=>new Date(x[0]).toDateString())).size;med.textContent=n>=30?'مدال طلا: ۳۰ روز همراه ما':n>=7?'مدال نقره: ۷ روز همراه ما':n?'مدال برنز: اولین اتصال':''}
+const lim=el('input','field');lim.type='number';lim.placeholder='سقف مصرف روزانه (مگابایت)';lim.value=p.limit||'';lim.onchange=()=>{p.limit=+lim.value;keep()};h.append(lim);
+setInterval(()=>{const on=state()==='متصل';if(on&&!start){start=Date.now();navigator.vibrate&&navigator.vibrate([30,60,30])}if(!on&&start){hist=[...hist,[start,Math.round((Date.now()-start)/6e4)]].slice(-100);set('v2_hist',hist);start=0;show()}
+const d=new Date().toDateString(),used=(get('v2_use',{d:{}}).d[d]||0)/1048576;if(p.limit&&used>p.limit&&warned!==d){warned=d;toast('از سقف مصرف امروز گذشتید')}},1000);show();
+
+const off=el('p','','اینترنت گوشی قطع است؛ مشکل از VPN نیست.');off.style.textAlign='center';$('connect').prepend(off);const net=()=>off.style.display=navigator.onLine?'none':'block';addEventListener('online',net);addEventListener('offline',net);net();
+const tips=['اگر وصل نشد، «اتصال به بهترین سرور» را بزنید.','سرورهای محبوب را ستاره‌دار کنید.','از سرورهایتان پشتیبان بگیرید.'];$('connect').append(el('p','',tips[new Date().getDate()%tips.length]));
+
+const f=card('support','سؤالات متداول');[['وصل نمی‌شوم','اینترنت گوشی را چک کنید، سرورها را به‌روزرسانی کنید و سرور دیگری امتحان کنید.'],['سرعت کم است','با «اتصال به بهترین سرور» سرور عوض کنید.'],['برنامه‌ی بانکی باز نمی‌شود','در تنظیمات آن را در برنامه‌های بدون VPN انتخاب کنید.'],['آیفون و ویندوز','لینک اشتراک را در V2Box (آیفون) یا v2rayN (ویندوز) وارد کنید.']].forEach(([q,x])=>{const d=el('details');d.style.padding='8px 0';d.append(el('summary','',q),el('p','',x));f.append(d)});
+const inv=card('support','دعوت دوستان'),link='https://github.com/v2gurd/-V2GURD-Android/releases/latest';
+btn(inv,'نمایش QR دانلود',()=>{const src=N&&N.qr&&N.qr(link);if(!src)return;const i=new Image();i.src=src;i.style.width='100%';inv.append(i)});btn(inv,'کپی لینک دانلود',()=>{N&&N.copy&&N.copy(link);toast('کپی شد')});
+
+if(!get('v2_seen',0)){const w=el('div','card');w.style.cssText='position:fixed;inset:auto 16px 100px;z-index:50';w.append(el('b','','خوش آمدی رفیق'),el('p','','۱. در «سرورها» لینک اشتراک را اضافه کن. ۲. برگرد و دایره را بکش.'));btn(w,'فهمیدم',()=>{set('v2_seen',1);w.remove()});document.body.append(w)}
+look();renderServers();
+})();
+</script><script>
+(function(){const N=window.V2GURD;if(!N)return;const box=document.createElement('div');document.getElementById('connect').prepend(box);let last='';
+function draw(){const t=N.news();if(t===last)return;last=t;box.textContent='';JSON.parse(t).slice(0,3).forEach(m=>{const c=document.createElement('div');c.className='card';
+const h=document.createElement('b'),p=document.createElement('p');h.textContent=m.title;p.textContent=m.body||'';c.append(h,p);
+if(m.link){const a=document.createElement('button');a.className='btn';a.textContent='مشاهده';a.onclick=()=>N.openLink(m.link);c.append(a)}box.append(c)})}
+draw();setInterval(draw,5000)})();
+</script><script>
+(function(){
+const B='https://psvesfkxtmlnjyhphsfs.supabase.co',K='sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H',$=i=>document.getElementById(i),N=window.V2GURD;
+let dev=localStorage.getItem('v2_dev');if(!dev){dev=crypto.randomUUID();localStorage.setItem('v2_dev',dev)}
+const api=async(path,data)=>{const r=await fetch(B+'/rest/v1/'+path,{method:data?'POST':'GET',headers:{apikey:K,'Content-Type':'application/json'},body:data&&JSON.stringify(data)});if(!r.ok)throw 0;const t=await r.text();return t?JSON.parse(t):null};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const card=(page,title)=>{const c=el('div','card');c.append(el('b','',title));$(page).append(c);return c};
+const input=(box,hint)=>{const i=el('input','field');i.placeholder=hint;i.style.cssText='width:100%;box-sizing:border-box;margin:8px 0';box.append(i);return i};
+api('rpc/v2g_ping',{p_device:dev,p_version:N&&N.appVersion?N.appVersion():''}).catch(()=>{});
+
+const pl=card('service','پلن‌ها');api('v2g_plans?select=*&order=id').then(a=>a.forEach(x=>pl.append(el('p','',[x.title,x.price,x.note].filter(Boolean).join(' · '))))).catch(()=>pl.append(el('p','','فعلاً در دسترس نیست')));
+
+const g=card('service','کد هدیه'),code=input(g,'کد را وارد کنید'),out=el('p');out.style.userSelect='text';
+const gb=el('button','btn','ثبت کد');gb.onclick=()=>api('rpc/v2g_redeem',{p_device:dev,p_code:code.value}).then(x=>out.textContent=x||'کد معتبر نیست').catch(()=>out.textContent='ارتباط برقرار نشد');g.append(gb,out);
+
+const c=card('support','گفتگو با پشتیبانی'),log=el('div');log.style.cssText='max-height:240px;overflow:auto';c.append(log);const msg=input(c,'پیام شما');
+const load=()=>api('rpc/v2g_my_chat',{p_device:dev}).then(a=>{log.textContent='';a.reverse().forEach(m=>log.append(el('p','',(m.from_admin?'پشتیبانی: ':'شما: ')+m.body)));log.scrollTop=1e6}).catch(()=>{});
+const send=t=>api('rpc/v2g_send',{p_device:dev,p_body:t.slice(0,1000)}).then(load).then(()=>true).catch(()=>{toast('ارسال نشد');return false});
+const sb=el('button','btn','ارسال');sb.onclick=async()=>{if(msg.value.trim()&&await send(msg.value.trim()))msg.value=''};c.append(sb);
+const rb=el('button','btn secondary','گزارش خرابی سرور انتخاب‌شده');rb.onclick=async()=>{if(servers[selected]&&await send('گزارش خرابی: '+servers[selected].name))toast('گزارش ارسال شد')};c.append(rb);
+load();setInterval(()=>{if($('support').classList.contains('active'))load()},15000);
+
+const ac=card('settings','حساب کاربری'),acBox=el('div');ac.append(acBox);$('settings').insertBefore(ac,$('settings').children[1]||null);
+const errs={bad_phone:'شماره باید مثل ۰۹۱۲۳۴۵۶۷۸۹ باشد',bad_password:'رمز باید حداقل ۸ نویسه باشد',phone_taken:'این شماره قبلاً ثبت شده',invalid:'شماره یا رمز نادرست است',locked:'به دلیل تلاش‌های ناموفق، ۱۵ دقیقه بعد امتحان کنید',device_limit:'ظرفیت دستگاه‌های این حساب پر است'};
+const latin=t=>t.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim();
+const model=(navigator.userAgent.match(/Android [^;]*; ([^;)]+?)(?: Build|\)|;)/)||[])[1]||'Android';
+function signedOut(){acBox.textContent='';const ph=input(acBox,'شماره موبایل'),pw=input(acBox,'رمز عبور');ph.type='tel';pw.type='password';const out=el('p');
+[['ورود','v2g_login'],['ثبت‌نام','v2g_register']].forEach(([label,fn])=>{const b=el('button','btn',label);b.onclick=async()=>{b.disabled=true;out.textContent='';
+try{const r=await api('rpc/'+fn,{p_phone:latin(ph.value),p_password:pw.value,p_device:dev,p_model:model});if(r.token){localStorage.setItem('v2_token',r.token);await me()}else out.textContent=errs[r.error]||'انجام نشد'}
+catch{out.textContent='ارتباط برقرار نشد'}b.disabled=false};acBox.append(b)});acBox.append(out);forgot(ph,pw,out)}
+async function me(){const t=localStorage.getItem('v2_token');setTimeout(vip,0);if(!t)return signedOut();
+let u;try{u=await api('rpc/v2g_me',{p_token:t})}catch{acBox.textContent='';acBox.append(el('p','','ارتباط برقرار نشد'));const r=el('button','btn','تلاش دوباره');r.onclick=me;acBox.append(r);return}
+if(!u){localStorage.removeItem('v2_token');return signedOut()}
+acBox.textContent='';acBox.append(el('p','','شماره: '+u.phone),el('p','','شناسه حساب: '+u.id.slice(0,8)),el('p','','ظرفیت دستگاه: '+u.max_devices),el('p','','عضویت: '+new Date(u.created_at).toLocaleDateString('fa-IR')));
+const out=el('button','btn secondary','خروج از حساب');out.onclick=async()=>{try{await api('rpc/v2g_logout',{p_token:t});localStorage.removeItem('v2_token');signedOut()}catch{toast('ارتباط برقرار نشد')}};acBox.append(out);setTimeout(()=>{vip().then(ad)},1800)}
+function forgot(ph,pw,out){const b=el('button','btn secondary','فراموشی رمز عبور');b.onclick=async()=>{try{let s=localStorage.getItem('v2_reset');
+if(!s){if(!/^09\d{9}$/.test(latin(ph.value)))return out.textContent=errs.bad_phone;s=crypto.randomUUID()+crypto.randomUUID();await api('rpc/v2g_reset_request',{p_phone:latin(ph.value),p_secret:s,p_model:model});localStorage.setItem('v2_reset',s);return out.textContent='درخواست ثبت شد. پس از تأیید مدیر، رمز جدید را بنویسید و دوباره همین دکمه را بزنید.'}
+const r=await api('rpc/v2g_reset',{p_secret:s,p_password:pw.value||null});
+if(r.status==='done'){localStorage.removeItem('v2_reset');out.textContent='رمز تغییر کرد؛ وارد شوید'}else if(r.status==='approved')out.textContent='تأیید شد. رمز جدید (حداقل ۸ نویسه) را بنویسید و دوباره بزنید';
+else if(r.status==='pending')out.textContent='هنوز در انتظار بررسی است';else{localStorage.removeItem('v2_reset');out.textContent=r.status==='expired'?'مهلت تمام شد؛ دوباره درخواست دهید':'رد شد: '+(r.reply||'')}}catch{out.textContent='ارتباط برقرار نشد'}};acBox.append(b)}
+const vc=card('service','اشتراک VIP'),vb=el('div');vc.append(vb);$('service').prepend(vc);
+let st=null,vips=[];const GB=1073741824,fa=n=>Number(n).toLocaleString('fa-IR'),tok=()=>localStorage.getItem('v2_token');
+function stopVip(){if(localStorage.getItem('v2_vipon')){N&&N.disconnect();localStorage.removeItem('v2_vipon')}}
+const oc=window.connectSelected;window.connectSelected=()=>{localStorage.removeItem('v2_vipon');oc()};
+async function vip(){if(!tok()){stopVip();vb.textContent='برای خرید VIP از بخش تنظیمات وارد حساب شوید';return}
+try{st=await api('rpc/v2g_state',{p_token:tok()})}catch{if(!st)vb.textContent='ارتباط برقرار نشد';return}
+if(!st){stopVip();vb.textContent='دوباره وارد حساب شوید';return}
+const s=st.sub;if(s&&s.url&&N&&N.vipSub)N.vipSub(s.url);else if(s){stopVip();locked()}else shop(vb)}
+function locked(){vb.textContent='';vb.append(el('p','','اعتبار اشتراک شما به پایان رسیده است'));const b=el('button','btn','تمدید اشتراک');b.onclick=()=>{vb.textContent='';shop(vb)};vb.append(b)}
+window.vipLoaded=(info,items)=>{if(!st||!st.sub||!tok())return;if(!items){vb.textContent='';vb.append(el('p','','دریافت سرورهای VIP ناموفق بود'));const r=el('button','btn','تلاش دوباره');r.onclick=vip;vb.append(r);return}
+const v={};info.split(';').forEach(x=>{const [k,n]=x.split('=');if(n)v[k.trim()]=+n});const s=st.sub,used=(v.upload||0)+(v.download||0),max=Math.min(s.gb*GB,v.total||s.gb*GB),end=Math.min(Date.parse(s.expires_at),v.expire?v.expire*1000:Infinity);
+if(end<Date.now()||used>=max){stopVip();return locked()}
+vips=items;vb.textContent='';vb.append(el('p','','وضعیت: VIP فعال'),el('p','',info?'حجم باقی‌مانده: '+fa(((max-used)/GB).toFixed(1))+' گیگ':'آمار حجم در دسترس نیست'),el('p','','اعتبار باقی‌مانده: '+fa(Math.ceil((end-Date.now())/864e5))+' روز'));
+items.forEach((x,i)=>{const b=el('button','btn secondary',x.name||'سرور '+fa(i+1)),p=el('small');p.id='vping'+i;b.onclick=()=>{localStorage.setItem('v2_vipon','1');N.connect(x.uri)};vb.append(b,p);N.pingServer(x.uri,1000+i)});
+const d=el('button','btn','قطع اتصال');d.onclick=()=>N.disconnect();vb.append(d)};
+const op=window.serverPingResult;window.serverPingResult=(i,ms,f)=>{if(i<1000)return op&&op(i,ms,f);const p=$('vping'+(i-1000));if(p)p.textContent=f?'در دسترس نیست':fa(ms)+' ms'};
+function shop(box){if(box===vb)vb.textContent='';const c=st.settings;if(st.order==='pending'){box.append(el('p','','سفارش شما در انتظار بررسی است'));return}
+if(st.order==='rejected')box.append(el('p','','سفارش قبلی رد شد'));if(st.order==='approved'&&!st.sub)box.append(el('p','','پرداخت تأیید شد؛ اشتراک به‌زودی فعال می‌شود'));
+box.append(el('p','','VIP سه‌ماهه · ۳۰۰ گیگ · '+fa(c.price)+' تومان'),el('p','','کارت: '+c.card_number+' — '+c.card_owner),el('p','','پس از کارت‌به‌کارت، تصویر رسید را انتخاب کنید'));
+const f=el('input','field'),b=el('button','btn','ثبت سفارش');f.type='file';f.accept='image/*';box.append(f,b);
+b.onclick=async()=>{if(!f.files[0])return toast('تصویر رسید را انتخاب کنید');b.disabled=true;try{const img=await createImageBitmap(f.files[0]),k=Math.min(1,1200/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=img.width*k;cv.height=img.height*k;cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+const r=await api('rpc/v2g_order',{p_token:tok(),p_receipt:cv.toDataURL('image/jpeg',.7)});toast({ok:'سفارش ثبت شد',open:'یک سفارش باز دارید',limit:'سقف سفارش امروز پر شده',image:'تصویر خیلی بزرگ است'}[r]||'دوباره وارد شوید');vip()}catch{toast('ثبت نشد')}b.disabled=false}}
+const mc=card('settings','درخواست دستگاه بیشتر'),want=input(mc,'ظرفیت درخواستی (تا ۱۰)'),why=input(mc,'توضیح (اختیاری)'),mb=el('button','btn','ارسال درخواست');want.type='number';mc.append(mb);
+mb.onclick=async()=>{if(!tok())return toast('ابتدا وارد شوید');try{const r=await api('rpc/v2g_more_devices',{p_token:tok(),p_want:parseInt(want.value)||0,p_note:why.value});toast({ok:'ثبت شد',open:'یک درخواست باز دارید',bad:'عدد باید از ظرفیت فعلی بیشتر و حداکثر ۱۰ باشد'}[r]||'دوباره وارد شوید')}catch{toast('ارسال نشد')}};
+async function ad(){if(!tok()||document.hidden||$('vad'))return;try{if(!await api('rpc/v2g_ad',{p_token:tok()})||!st||!st.settings)return}catch{return}
+const w=el('div','card');w.id='vad';w.style.cssText='position:fixed;inset:auto 16px 100px;z-index:60;white-space:pre-line';w.append(el('p','',st.settings.ad_text));const go=el('button','btn','خرید VIP'),x=el('button','btn secondary','بستن');go.onclick=()=>{w.remove();document.querySelector('[onclick*="service"]')?.click()};x.onclick=()=>w.remove();w.append(go,x);document.body.append(w)}
+me();setTimeout(ad,8000);setInterval(ad,135*60000);setInterval(vip,5*60000);
+})();
+</script><script>
+(function(){
+const c=document.getElementById('connect'),$=i=>document.getElementById(i);
+const kids=[...c.children];
+const h=document.createElement('div');h.id='home';
+h.innerHTML='<div class="hb"><b>V2GURD</b><small>اتصال امن و سریع</small></div><div class="hm"><button id="hgo" aria-label="اتصال یا قطع">⚡</button><div><b id="hstate"></b><button id="hloc"><small>سرور انتخاب‌شده</small><b id="hname"></b> ‹</button></div></div><div class="h2"><button id="hbest"><small>اتصال هوشمند</small><b>بهترین سرور</b></button><button id="hrec"><small>سرور اخیر</small><b id="hrname"></b></button></div>';
+c.append(h);
+const news=kids.find(e=>e.tagName==='DIV'&&!e.className&&!e.id),off=kids.find(e=>e.tagName==='P'&&e.textContent.includes('اینترنت گوشی'));
+if(off)h.prepend(off);if($('live'))h.append($('live'));if(news)h.append(news);
+const timer=kids.find(e=>e.textContent.includes('تایمر قطع'));if(timer)$('settings').append(timer);
+if($('speed'))$('service').append($('speed'));
+const isOn=()=>['متصل','در حال راه‌اندازی','در حال بررسی اتصال','سرور پاسخ نمی‌دهد'].includes($('vpnState').textContent.trim());
+const get=()=>{try{return JSON.parse(localStorage.getItem('v2_recent'))||[]}catch(e){return[]}};
+const prev=()=>{const cur=servers[selected]&&servers[selected].uri;return servers.findIndex(s=>s.uri!==cur&&get().includes(s.uri))};
+$('hgo').onclick=()=>isOn()?disconnectNativeVpn():connectSelected();
+$('hloc').onclick=()=>go('servers');
+$('hbest').onclick=()=>$('best').click();
+$('hrec').onclick=()=>{const i=prev();if(i<0){go('servers');return}if(isOn())disconnectNativeVpn();setTimeout(()=>{selectServer(i);connectSelected()},1200)};
+function sync(){const st=$('vpnState').textContent.trim();$('hstate').textContent=st;h.classList.toggle('on',st==='متصل');
+const i=prev();$('hrname').textContent=i<0?'—':servers[i].name;
+if(st==='متصل'&&servers[selected]){const u=servers[selected].uri,r=get();if(r[0]!==u)localStorage.setItem('v2_recent',JSON.stringify([u,...r.filter(x=>x!==u)].slice(0,2)))}
+document.body.classList.toggle('home',c.classList.contains('active'))}
+setInterval(sync,400);sync();
+})();
+</script>
+<script>
+(function(){
+const $=i=>document.getElementById(i),ic=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+const I={connect:'M12 3v9M7 6a8 8 0 1010 0',servers:'M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01',service:'M12 3l9 5-9 5-9-5zM3 8v8l9 5 9-5V8',support:'M4 5h16v11H9l-5 4z',settings:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6'};
+document.querySelectorAll('nav button').forEach(b=>{b.insertAdjacentHTML('afterbegin',ic(I[b.dataset.p]))});
+$('hgo').innerHTML=ic(I.connect);
+$('hstate').insertAdjacentHTML('afterend','<span id="engine"></span>');
+const h2=document.createElement('div');h2.className='h2';
+[['دریافت فهرست سرورها',()=>{go('servers');if($('subscriptionUrl').value.trim())loadSubscription();else $('subscriptionUrl').focus()}],['به‌روزرسانی سرورها',()=>refreshServers()]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.style.textAlign='center';b.onclick=f;h2.append(b)});
+document.querySelector('#home .h2').after(h2);
+const set=(e,a,v)=>{if(e.getAttribute(a)!==v)e.setAttribute(a,v)};
+function paint(){
+document.querySelectorAll('.ping').forEach(e=>{const n=parseFloat(e.textContent),c=n>0?(n<200?'good':n<500?'mid':'bad'):e.textContent.includes('عدم')?'bad':'';set(e,'class','ping '+c)});
+document.querySelectorAll('#serverList .server').forEach(r=>r.classList.toggle('sel',[...r.querySelectorAll('button')].some(b=>b.textContent==='انتخاب‌شده')));
+const st=$('vpnState').textContent.trim();$('home').classList.toggle('busy',st.startsWith('در حال'));
+const en=$('engineState').textContent;if($('engine').textContent!==en)$('engine').textContent=en;
+const s=servers[selected],p=s&&s.ping?' ('+s.ping+')':'';const name=(s?s.name:'انتخاب نشده')+p;if($('hname').textContent!==name)$('hname').textContent=name}
+setInterval(paint,300);paint();
+})();
+</script>
+</body></html>

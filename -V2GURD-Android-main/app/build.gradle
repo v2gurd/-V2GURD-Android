@@ -1,0 +1,59 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+if (file('google-services.json').exists()) apply plugin: 'com.google.gms.google-services'
+
+android {
+    namespace 'com.v2gurd.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.v2gurd.app'
+        minSdk 24
+        targetSdk 35
+        versionCode((findProperty('appVersionCode') ?: '5').toInteger())
+        versionName(findProperty('appVersionName') ?: '1.2.2')
+        buildConfigField 'String', 'GIT_SHA', "\"${(System.getenv('GITHUB_SHA') ?: 'local').take(7)}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    def keystore = System.getenv('V2GURD_KEYSTORE_PATH')
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv('V2GURD_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('V2GURD_KEY_ALIAS')
+                keyPassword System.getenv('V2GURD_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (keystore) signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation 'com.google.firebase:firebase-messaging:24.1.0'
+    implementation files('libs/libv2ray.aar')
+    implementation 'androidx.core:core-ktx:1.15.0'
+    implementation 'com.journeyapps:zxing-android-embedded:4.3.0'
+}
