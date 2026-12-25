@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071426"><title>V2GURD | پنل مدیریت</title>
+<meta name="theme-color" content="#f3f6fb"><meta name="v2g-admin-build" content="admin-single-20261225-r4"><title>V2GURD | پنل مدیریت</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f3f6fb;--p:#ffffff;--p2:#edf2f8;--line:#dce4ef;--t:#172337;--m:#68778d;--c:#089f91;--v:#7957d5;--r:#d94862;--g:#16865f;--y:#a66a08}
@@ -63,7 +63,7 @@ tr:last-child td{border:0}
 </style></head>
 <body><div class="wrap">
 <header class="top"><div class="brand"><div class="logo">V</div><div><h1>V2GURD <span class="muted">/ مدیریت</span></h1><small id="who" class="muted">پنل مدیریت امن</small></div></div><button id="logout" class="btn hidden" onclick="logout()">خروج</button></header>
-<section id="loginBox" class="panel login"><h2>ورود مدیر</h2><p class="muted">با حساب مدیر ثبت‌شده در Supabase وارد شوید.</p><label>ایمیل</label><input id="email" class="field" type="email" autocomplete="username" dir="ltr"><label>رمز عبور</label><input id="password" class="field" type="password" autocomplete="current-password" dir="ltr"><button id="loginBtn" class="btn primary" style="width:100%" type="button">ورود امن</button><p id="loginMsg" class="muted"></p></section>
+<section id="loginBox" class="panel login"><h2>ورود مدیر</h2><p class="muted">با حساب مدیر ثبت‌شده در Supabase وارد شوید.</p><label>ایمیل</label><input id="email" class="field" type="email" autocomplete="username" dir="ltr"><label>رمز عبور</label><input id="password" class="field" type="password" autocomplete="current-password" dir="ltr"><button id="loginBtn" class="btn primary" style="width:100%" type="button" aria-live="polite">ورود امن</button><p id="loginMsg" class="muted"></p></section>
 <div id="app" class="hidden">
 <div class="notice">دسترسی فقط برای حسابی فعال است که شناسه آن در جدول <b>v2g_admins</b> ثبت شده باشد. کلید محرمانه service_role در این صفحه وجود ندارد.</div>
 <div class="stats"><div class="stat"><small>کاربران</small><b id="sUsers">—</b></div><div class="stat"><small>سفارش‌های باز</small><b id="sOrders">—</b></div><div class="stat"><small>درخواست‌های باز</small><b id="sRequests">—</b></div><div class="stat"><small>اشتراک‌های فعال</small><b id="sSubs">—</b></div></div>
@@ -80,7 +80,7 @@ tr:last-child td{border:0}
 </main></div></div>
 <div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div><div class="head"><b id="modalTitle">رسید</b><button class="btn" onclick="closeModal()">بستن</button></div><div id="modalBody"></div></div></div>
 <div id="toast" class="toast hidden"></div><div class="foot">V2GURD Admin · Supabase RLS</div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('loginMsg').textContent='بارگذاری کتابخانه Supabase ناموفق بود؛ اتصال اینترنت یا دسترسی به CDN را بررسی کن.'"></script>
 <script>
 const URL="https://psvesfkxtmlnjyhphsfs.supabase.co",KEY="sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H";
 const db=window.supabase?.createClient ? window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
