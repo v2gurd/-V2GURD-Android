@@ -9,6 +9,7 @@
         android:name=".UpdateApplication"
         android:allowBackup="false"
         android:label="V2GURD"
+        android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true"
         android:theme="@style/AppTheme">
         <activity
