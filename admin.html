@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f3f6fb"><meta name="v2g-admin-build" content="admin-single-20261225-r4"><title>V2GURD | پنل مدیریت</title>
+<meta name="theme-color" content="#f3f6fb"><meta name="v2g-admin-build" content="admin-single-20261225-r5"><title>V2GURD | پنل مدیریت</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f3f6fb;--p:#ffffff;--p2:#edf2f8;--line:#dce4ef;--t:#172337;--m:#68778d;--c:#089f91;--v:#7957d5;--r:#d94862;--g:#16865f;--y:#a66a08}
@@ -82,8 +82,8 @@ tr:last-child td{border:0}
 <div id="toast" class="toast hidden"></div><div class="foot">V2GURD Admin · Supabase RLS</div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="document.getElementById('loginMsg').textContent='بارگذاری کتابخانه Supabase ناموفق بود؛ اتصال اینترنت یا دسترسی به CDN را بررسی کن.'"></script>
 <script>
-const URL="https://psvesfkxtmlnjyhphsfs.supabase.co",KEY="sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H";
-const db=window.supabase?.createClient ? window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
+const SUPABASE_URL="https://psvesfkxtmlnjyhphsfs.supabase.co",KEY="sb_publishable_QClWgLVOmPGwPK_kTsL5UA_L0cNqJ4H";
+const db=window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
 let D={users:[],orders:[],requests:[],subs:[],devices:[],news:[],settings:null,logs:[]};
 const $=x=>document.getElementById(x),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),num=x=>Number(x||0).toLocaleString("fa-IR"),dt=x=>x?new Date(x).toLocaleString("fa-IR"):"—";
 function say(x){$("toast").textContent=x;$("toast").classList.remove("hidden");setTimeout(()=>$("toast").classList.add("hidden"),3200)}
